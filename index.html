@@ -181,11 +181,24 @@ h2{font-size:17px;font-weight:800}
 .donebar{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:#141c3d;border-top:1px solid var(--line);position:sticky;bottom:0}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;background:#1d2752;border:1px solid var(--line);padding:11px 16px;border-radius:14px;font-size:13.5px;font-weight:600;max-width:88vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:pop .3s ease both}
 
+/* reward v2 */
+.mets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.met{border-radius:14px;padding:11px 6px;text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.met b{display:block;font-size:22px;font-weight:900;color:var(--c)}
+.met span{font-size:10.5px;color:#c8cde6;line-height:1.25;display:block;margin-top:2px}
+.fb{border-left:3px solid var(--sky)}
+.fb .fh{font-weight:800;font-size:14px;margin-bottom:6px}
+.fb ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.fb li{font-size:13.5px;line-height:1.4;padding-left:20px;position:relative}
+.fb li::before{content:"↻";position:absolute;left:0;color:var(--sky);font-weight:900}
+.fb .ok li::before{content:"✓";color:var(--green)}
+.next{display:flex;align-items:center;gap:10px;margin-top:16px;padding:11px 13px;border-radius:14px;background:rgba(169,139,255,.08);border:1px solid rgba(169,139,255,.35);font-size:13.5px}
+.next b{color:var(--violet)}
 /* reward */
 .win{text-align:center;padding-top:6px;position:relative}
 .rays{position:absolute;left:50%;top:70px;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;opacity:.3;pointer-events:none;
   background:repeating-conic-gradient(rgba(245,196,81,.6) 0 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 0 20%,transparent 62%);mask:radial-gradient(circle,#000 0 20%,transparent 62%);animation:spin 30s linear infinite}
-.bigxp{position:relative;font-weight:900;font-size:76px;line-height:1;letter-spacing:-.03em;margin-top:22px;
+.bigxp{position:relative;font-weight:900;font-size:62px;line-height:1;letter-spacing:-.03em;margin-top:14px;
   background:linear-gradient(180deg,#fff3c4,#f5c451 55%,#e08a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(245,196,81,.55))}
 .bigxp small{font-size:30px;margin-left:4px}
 .win h1{position:relative;margin-top:6px}
@@ -338,32 +351,15 @@ h2{font-size:17px;font-weight:800}
     <div class="bd" style="--c:var(--violet)"><div class="v">🏅</div><div class="k">Primeira Missão</div></div>
   </div>
 
-  <div class="sec"><div class="tile" style="--c:var(--green)">✅</div><h2>O que você fez hoje</h2></div>
-  <div class="card did" id="did"></div>
-
-  <div class="sec"><div class="tile" style="--c:var(--sky)">📊</div><h2>Seu painel de evolução</h2></div>
+  <div class="sec"><div class="tile" style="--c:var(--sky)">📊</div><h2>Seu desempenho</h2></div>
   <div class="card">
-    <div class="sub" style="font-weight:700;color:#d6dbf3">XP ganho por habilidade</div>
+    <div class="mets" id="mets"></div>
+    <div class="sub" style="font-weight:700;color:#d6dbf3;margin-top:8px">XP ganho por habilidade</div>
     <div id="skills"></div>
   </div>
-  <div class="card" style="margin-top:10px">
-    <div class="sub" style="font-weight:700;color:#d6dbf3">Seu vocabulário nesta missão</div>
-    <div class="vocab" id="vocab"></div>
-  </div>
 
-  <div class="sec"><div class="tile" style="--c:var(--violet)">🗺️</div><h2>Sua trilha</h2></div>
-  <div class="card">
-    <div class="trail"><div class="node done">✓</div><div class="link ok"></div><div class="node lock">🔒</div><div class="link"></div><div class="node lock">🔒</div><div class="link"></div><div class="node lock">🔒</div></div>
-    <div class="nextph">🔒 <span>Amanhã: <b>Fase 2 · Contando sua rotina</b></span></div>
-  </div>
-
-  <div class="sec"><div class="tile" style="--c:var(--gold)">✨</div><h2>Seu cartão de meta</h2></div>
-  <p class="sub">Escreva sua meta em uma frase. Depois tire print e mande no grupo!</p>
-  <textarea class="goalin" id="goalin" rows="2" maxlength="120" placeholder="Ex: My goal is to speak English with confidence."></textarea>
-  <div class="goalcard"><div class="yr">2027</div><div class="kick">MINHA META PARA 2027</div><div class="gq" id="gq"></div><div class="who" id="gwho"></div></div>
-
-  <div class="sec"><div class="tile" style="--c:var(--red)">▶</div><h2>Pra continuar hoje</h2></div>
-  <a class="card yt" id="yt" target="_blank" rel="noopener"><div class="th">▶</div><div><b style="font-size:14px" id="ytTitle"></b><div class="sub" id="ytSub"></div></div></a>
+  <div class="sec"><div class="tile" style="--c:var(--teal)">🧭</div><h2>Seu feedback</h2></div>
+  <div class="card fb" id="fb"></div>
 
   <div class="offer">
     <div class="kick">ESSA FOI A FASE 1 DE 56</div>
@@ -379,6 +375,9 @@ h2{font-size:17px;font-weight:800}
     <div style="margin-top:16px"><a class="btn" id="checkout" target="_blank" rel="noopener" style="text-decoration:none">Garantir minha vaga</a></div>
     <div style="margin-top:9px"><a class="btn ghost" id="wa" target="_blank" rel="noopener" style="text-decoration:none;font-size:14px">Contar pro Luis que fiz a missão</a></div>
   </div>
+  <div class="next">🔒 <span>Próxima missão: <b>Fase 2 · Contando sua rotina</b></span></div>
+  <div class="sec"><div class="tile" style="--c:var(--red)">▶</div><h2>Pra continuar hoje</h2></div>
+  <a class="card yt" id="yt" target="_blank" rel="noopener"><div class="th">▶</div><div><b style="font-size:14px" id="ytTitle"></b><div class="sub" id="ytSub"></div></div></a>
   <p class="foot">Mapa de Missões · Luis Mota</p>
 </section>
 </div>
@@ -395,9 +394,9 @@ const CONFIG = {
   video: { url: "https://www.youtube.com/watch?v=u5AHBqh2Ujs", title: "Talking about the New Year", sub: "Real Easy English · pra continuar praticando hoje" },
   // Áudios da Emma (ElevenLabs). Versão lenta: usa o arquivo 'slow' se existir; senão toca o normal a 75%. Se um arquivo faltar, o app usa a voz do navegador.
   audioFiles: {
-    1:{emma:"audio/emma-1.mp3", slow:"audio/emma-1-slow.mp3", model:"audio/model-1.mp3"},
-    2:{emma:"audio/emma-2.mp3", model:"audio/model-2.mp3"},
-    3:{emma:"audio/emma-3.mp3", model:"audio/model-3.mp3"} }
+    1:{emma:"audio/emma-1.mp3", slow:"audio/emma-1-slow.mp3"},
+    2:{emma:"audio/emma-2.mp3"},
+    3:{emma:"audio/emma-3.mp3"} }
 };
 
 /* =====================================================================
@@ -410,53 +409,50 @@ const LEVELS = {
       {t:"I want to…", pt:"Eu quero…", ex:"I want to learn to cook.", exPt:"Eu quero aprender a cozinhar."},
       {t:"This year, I will…", pt:"Este ano, eu vou…", ex:"This year, I will study English every day.", exPt:"Este ano, eu vou estudar inglês todo dia."}],
     quiz:[
-      {type:"Complete a lacuna", q:"My goal ___ to travel to Canada.", opts:["is","are","be"], a:0, why:"Com <b>goal</b> (singular), usamos <b>is</b>: \"My goal <b>is</b> to…\""},
-      {type:"Qual frase está certa?", q:"Escolha a versão correta:", opts:["I want travel to Canada.","I want to travel to Canada.","I wants travel to Canada."], a:1, why:"Depois de <b>want</b> vem <b>to</b> + verbo: \"I want <b>to</b> travel\"."},
-      {type:"Qual soa mais natural?", q:"\"Este ano, eu vou estudar mais.\"", opts:["This year, I will study more.","This year I go to study more.","In this year I study more."], a:0, why:"<b>This year, I will…</b> é o jeito natural de falar de planos para o ano."},
-      {type:"Complete a lacuna", q:"My goal is to travel. ___ about you?", opts:["What","How","Who"], a:0, why:"<b>What about you?</b> = \"E você?\". Ótimo para devolver a pergunta numa conversa."}],
+      {type:"Complete a lacuna", q:"My goal ___ to travel to Canada.", opts:["is","are","be"], a:0, why:"Com <b>goal</b> (singular), usamos <b>is</b>: \"My goal <b>is</b> to…\"", topic:"<b>My goal is to…</b> (goal é singular: is)"},
+      {type:"Qual frase está certa?", q:"Escolha a versão correta:", opts:["I want travel to Canada.","I want to travel to Canada.","I wants travel to Canada."], a:1, why:"Depois de <b>want</b> vem <b>to</b> + verbo: \"I want <b>to</b> travel\".", topic:"<b>want to</b> + verbo (I want to travel)"},
+      {type:"Qual soa mais natural?", q:"\"Este ano, eu vou estudar mais.\"", opts:["This year, I will study more.","This year I go to study more.","In this year I study more."], a:0, why:"<b>This year, I will…</b> é o jeito natural de falar de planos para o ano.", topic:"<b>This year, I will…</b> para falar de planos"},
+      {type:"Complete a lacuna", q:"My goal is to travel. ___ about you?", opts:["What","How","Who"], a:0, why:"<b>What about you?</b> = \"E você?\". Ótimo para devolver a pergunta numa conversa.", topic:"<b>What about you?</b> (e você?)"}],
     emma:"Hi! Happy New Year! My goal for 2027 is to run a 5K. I also want to read more books. What about you? What is your goal for 2027?",
     question:"What is your goal for 2027?",
     task:"Responda a Emma: conte sua meta para 2027 usando <b>My goal is to…</b> ou <b>I want to…</b>",
     tips:[{t:"learn to…", ex:"I want to learn to swim.", pt:"aprender a…"},{t:"travel to…", ex:"My goal is to travel to Portugal.", pt:"viajar para…"},
           {t:"get a new job", ex:"This year, I will get a new job.", pt:"conseguir um novo emprego"},{t:"save money", ex:"I want to save money.", pt:"economizar dinheiro"}],
     reply:"Wow, I love that! 🙌 You can do it!",
-    model:"My goal for 2027 is to speak English better. I want to travel to Canada!",
     help:true },
   2:{ name:"Intermediário", icon:"🌿", c:"var(--sky)", desc:"Me viro, mas travo na hora de falar",
     chunks:[
-      {t:"I'm planning to…", pt:"Estou planejando…", ex:"I'm planning to change jobs next year.", exPt:"Estou planejando mudar de emprego ano que vem."},
-      {t:"I'm going to start…", pt:"Vou começar a…", ex:"I'm going to start going to the gym.", exPt:"Vou começar a ir à academia."},
-      {t:"I'd love to be able to…", pt:"Eu adoraria conseguir…", ex:"I'd love to be able to watch series without subtitles.", exPt:"Eu adoraria conseguir ver séries sem legenda."}],
+      {t:"This is the year I finally…", pt:"Este é o ano em que eu finalmente…", ex:"This is the year I finally learn to drive.", exPt:"Este é o ano em que eu finalmente aprendo a dirigir.", topic:"this is the year I finally + verbo"},
+      {t:"I've been meaning to…", pt:"Faz tempo que eu quero…", ex:"I've been meaning to learn Spanish for ages.", exPt:"Faz séculos que eu quero aprender espanhol.", topic:"I've been meaning to + verbo"},
+      {t:"I'm gonna start…", pt:"Vou começar a…", ex:"I'm gonna start working out more.", exPt:"Vou começar a malhar mais.", topic:"I'm gonna start + verbo com -ing"}],
     quiz:[
-      {type:"Complete a lacuna", q:"I'm planning ___ a new job.", opts:["to get","getting","get"], a:0, why:"<b>plan to</b> + verbo: \"I'm planning <b>to get</b>…\""},
-      {type:"Corrija a frase", q:"I'm going to start <span class='wrong'>go</span> to the gym.", opts:["start going","start to going","starts go"], a:0, why:"Depois de <b>start</b>, o mais natural é o verbo com <b>-ing</b>: \"start <b>going</b>\"."},
-      {type:"Complete a lacuna", q:"I'd love to be able ___ series without subtitles.", opts:["to watch","watch","watching"], a:0, why:"<b>be able to</b> + verbo: \"be able <b>to watch</b>\"."},
-      {type:"Qual soa mais natural?", q:"\"Quais são seus planos para 2027?\"", opts:["What are your plans for 2027?","Which are your plans to 2027?","What plans you have for 2027?"], a:0, why:"<b>What are your plans for…?</b> é a pergunta natural. Usamos <b>for</b>, não \"to\"."}],
-    emma:"Hey! So, I've been thinking about my plans for 2027. I'm planning to change jobs, and I'm going to start going to the gym three times a week. I'd love to be able to cook more at home, too. What about you? What are you planning to do in 2027?",
-    question:"What are you planning to do in 2027?",
-    task:"Responda a Emma: conte seus planos para 2027 usando pelo menos <b>2 expressões</b> da missão",
-    tips:[{t:"get in shape", ex:"I'm going to start running to get in shape.", pt:"entrar em forma"},{t:"stick to (a plan)", ex:"This time, I'm going to stick to my plan.", pt:"seguir firme (num plano)"},
-          {t:"move abroad", ex:"I'm planning to move abroad.", pt:"morar fora"},{t:"pick up (a hobby)", ex:"I'd love to pick up the guitar.", pt:"começar (um hobby)"}],
-    reply:"That's amazing! 🙌 Let's keep each other accountable this year!",
-    model:"I'm planning to get a new job, and I'm going to start studying English every day. I'd love to be able to watch series without subtitles!",
+      {type:"Complete a lacuna", q:"This is the year I ___ learn to drive.", opts:["finally","final","finish"], a:0, why:"<b>This is the year I finally…</b> = \"este é o ano em que eu finalmente…\". Super comum em conversas de ano novo.", topic:"<b>This is the year I finally…</b> (este é o ano em que eu finalmente…)"},
+      {type:"Corrija a frase", q:"I've been meaning <span class='wrong'>learn</span> Spanish.", opts:["meaning to learn","meaning learning","meant learn"], a:0, why:"<b>I've been meaning to</b> + verbo: \"I've been meaning <b>to learn</b>\" = faz tempo que eu quero aprender.", topic:"<b>I've been meaning to</b> + verbo (faz tempo que eu quero…)"},
+      {type:"Qual soa mais natural?", q:"\"Vou começar a malhar mais.\"", opts:["I'm gonna start working out more.","I will to start work out more.","I go to start working more out."], a:0, why:"<b>I'm gonna start</b> + verbo com <b>-ing</b>. E <b>gonna</b> (= going to) é como nativos falam no dia a dia.", topic:"<b>I'm gonna start</b> + verbo com -ing"},
+      {type:"Qual soa mais natural?", q:"Alguém pergunta: \"What are you gonna do this year?\" Você responde:", opts:["Honestly, I've been meaning to travel more.","My plans is travel more.","I plan travel more this year."], a:0, why:"<b>I've been meaning to travel more</b> soa natural e responde a pergunta direitinho.", topic:"responder sobre planos com <b>I've been meaning to…</b>"}],
+    emma:"Hey! Happy 2027! So, this is the year I finally learn to cook. I've been meaning to do that forever! And I'm gonna start going to the gym, like, three times a week. What about you? What are you gonna do this year?",
+    question:"What are you gonna do this year?",
+    task:"Responda a Emma: conte o que você vai fazer em 2027 usando pelo menos <b>2 expressões</b> da missão",
+    tips:[{t:"get in shape", ex:"I'm gonna start running to get in shape.", pt:"entrar em forma"},{t:"cut back on", ex:"I'm gonna cut back on sugar.", pt:"diminuir (algo)"},
+          {t:"save up for", ex:"I'm saving up for a trip to Chile.", pt:"juntar dinheiro pra"},{t:"pick up (a hobby)", ex:"I've been meaning to pick up the guitar.", pt:"começar (um hobby)"}],
+    reply:"Love that! 🙌 Let's keep each other on track this year!",
     help:true },
   3:{ name:"Avançado", icon:"🌳", c:"var(--violet)", desc:"Converso, mas quero soar mais natural",
     chunks:[
-      {t:"I've made up my mind to…", pt:"Eu decidi de vez que vou…", ex:"I've made up my mind to quit sugar.", exPt:"Decidi de vez parar com o açúcar."},
-      {t:"I'm determined to…", pt:"Estou determinado(a) a…", ex:"I'm determined to stop procrastinating.", exPt:"Estou determinado a parar de procrastinar."},
-      {t:"By the end of the year, I'll have…", pt:"Até o fim do ano, eu terei…", ex:"By the end of the year, I'll have saved enough to travel.", exPt:"Até o fim do ano, terei economizado o suficiente para viajar."}],
+      {t:"My big thing for 2027 is…", pt:"Meu grande objetivo pra 2027 é…", ex:"My big thing for 2027 is getting my finances in order.", exPt:"Meu grande objetivo pra 2027 é organizar minhas finanças.", topic:"my big thing is + verbo com -ing"},
+      {t:"I'm finally gonna get around to…", pt:"Finalmente vou tirar do papel…", ex:"I'm finally gonna get around to writing my book.", exPt:"Finalmente vou tirar do papel o meu livro.", topic:"get around to + verbo com -ing"},
+      {t:"stick with it", pt:"manter o ritmo, não desistir", ex:"Starting is easy. The hard part is sticking with it.", exPt:"Começar é fácil. O difícil é não desistir.", topic:"stick with it"}],
     quiz:[
-      {type:"Complete a lacuna", q:"I've made up my ___ to quit sugar.", opts:["mind","head","decision"], a:0, why:"A expressão é <b>make up your mind</b> = decidir de vez."},
-      {type:"Complete a lacuna", q:"By the end of the year, I'll ___ saved enough money.", opts:["have","had","be"], a:0, why:"Future perfect: <b>will have</b> + particípio (\"I'll <b>have</b> saved\")."},
-      {type:"Corrija a frase", q:"I'm determined to stop <span class='wrong'>procrastinate</span>.", opts:["stop procrastinating","stop to procrastinate","stopping procrastinate"], a:0, why:"<b>stop + -ing</b> = parar de fazer algo. \"Stop <b>to</b> procrastinate\" significaria parar <i>para</i> procrastinar!"},
-      {type:"Qual soa mais natural?", q:"Alguém diz: \"2027 is going to be my year!\" Você responde:", opts:["I'm rooting for you!","I'm rooting to you!","I root you!"], a:0, why:"<b>I'm rooting for you</b> = \"tô torcendo por você\". Muito usado por nativos."}],
-    emma:"Okay, so 2027 is going to be my year. I've made up my mind to finally launch my own business. I'm determined to stop procrastinating, and by the end of the year, I'll have saved enough to travel to Japan. Honestly, I'm a bit nervous, but excited. What about you? What have you made up your mind to do?",
-    question:"What have you made up your mind to do?",
-    task:"Responda a Emma: conte o que você decidiu para 2027 usando as <b>3 expressões</b> da missão",
-    tips:[{t:"follow through on", ex:"This year, I'll follow through on my plans.", pt:"levar até o fim"},{t:"step out of my comfort zone", ex:"I'm determined to step out of my comfort zone.", pt:"sair da zona de conforto"},
-          {t:"make it happen", ex:"I've made up my mind, and I'm going to make it happen.", pt:"fazer acontecer"},{t:"be fluent in", ex:"By the end of the year, I'll be fluent in English.", pt:"ser fluente em"}],
-    reply:"Love that! 🙌 I'm rooting for you. Let's check in on each other in December!",
-    model:"I've made up my mind to become fluent in English. I'm determined to practice every single day, and by the end of the year, I'll have had my first conversation with a native speaker without freezing.",
+      {type:"Complete a lacuna", q:"I'm finally gonna get ___ to writing my book.", opts:["around","over","along"], a:0, why:"<b>get around to</b> + verbo com -ing = finalmente fazer algo que você vinha adiando.", topic:"<b>get around to</b> + verbo com -ing (finalmente fazer algo adiado)"},
+      {type:"Complete a lacuna", q:"This time, I really wanna stick ___ it.", opts:["with","at","for"], a:0, why:"<b>stick with it</b> = manter, não desistir. Muito usado quando o assunto é hábito.", topic:"<b>stick with it</b> (não desistir)"},
+      {type:"Corrija a frase", q:"My big thing for 2027 is <span class='wrong'>save</span> money.", opts:["is saving money","is to saving money","is saved money"], a:0, why:"Depois de <b>my big thing is</b>, o natural é o verbo com <b>-ing</b>: \"is <b>saving</b> money\".", topic:"<b>my big thing is</b> + verbo com -ing"},
+      {type:"Qual soa mais natural?", q:"Alguém diz: \"2027 is gonna be my year!\" Você responde:", opts:["I'm rooting for you!","I'm rooting to you!","I root you!"], a:0, why:"<b>I'm rooting for you</b> = \"tô torcendo por você\". Muito usado por nativos.", topic:"<b>I'm rooting for you</b> (tô torcendo por você)"}],
+    emma:"Okay, so my big thing for 2027 is finally launching my own business. I've been putting it off for way too long, but I'm finally gonna get around to it. The hard part is sticking with it, you know? But I'm all in. What about you? What's your big thing this year?",
+    question:"What's your big thing this year?",
+    task:"Responda a Emma: conte seu grande objetivo pra 2027 usando as <b>3 expressões</b> da missão",
+    tips:[{t:"put (something) off", ex:"I've been putting it off for months.", pt:"adiar"},{t:"I'm all in", ex:"It's a big step, but I'm all in.", pt:"tô 100% dentro"},
+          {t:"follow through", ex:"This year, I'm gonna follow through.", pt:"levar até o fim"},{t:"get back on track", ex:"If I slip up, I'll just get back on track.", pt:"voltar pro ritmo"}],
+    reply:"Ahh, I love that! 🙌 I'm rooting for you. Let's check in on each other in December!",
     help:false }
 };
 
@@ -594,7 +590,7 @@ function voiceBubble(text, {who='them', rate=1, file='', extra='', label=''}={})
 function startChat(){
   show('sc-chat'); const l = L(), af = CONFIG.audioFiles[S.level];
   typing(900, () => {
-    bubble(`Hey ${esc(S.name)}! 👋 Happy almost-2027! 🎉 I sent you a voice message 👇`);
+    bubble(`Hey ${esc(S.name)}! 👋 Happy 2027! 🎉 I sent you a voice message 👇`);
     typing(1100, () => {
       voiceBubble(l.emma, {file:af.emma});
       // ajudas
@@ -672,14 +668,8 @@ function afterReply(){
   $('composer').style.display = 'none';
   typing(1500, () => {
     bubble(esc(l.reply));
-    typing(1300, () => {
-      bubble(`Here's how I'd say it, just for reference 👇`);
-      voiceBubble(l.model, {file:CONFIG.audioFiles[S.level].model, extra:'model', label:'<span class="lbl">✨ RESPOSTA-MODELO</span>'});
-      const m = document.createElement('div'); m.className = 'b them model'; m.style.fontSize = '14px';
-      m.innerHTML = `<span class="lbl">📝 Texto da resposta-modelo</span>${esc(l.model)}<span class="tm">${now()}</span>`; $('msgs').appendChild(m);
-      const tip = document.createElement('div'); tip.className = 'panel tip';
-      tip.innerHTML = `<div class="ph">💡 Pra deixar sua resposta ainda melhor</div>` + l.tips.map(t => `<div class="tipi"><b>${esc(t.t)}</b> · ${esc(t.pt)}<i>"${esc(t.ex)}"</i></div>`).join('');
-      if (!S.usedHelp.tip) $('msgs').appendChild(tip);
+    typing(1200, () => {
+      bubble(`Gotta run now, but talk soon! Bye, ${esc(S.name)}! 👋✨`);
       $('donebar').style.display = 'block'; scrollChat();
     });
   });
@@ -691,36 +681,31 @@ $('finish').onclick = () => { stopAudio(); win(); };
    ===================================================================== */
 function win(){
   S.done = true; addXP(20); show('sc-win'); hud();
-  const l = L(), total = S.xp;
+  const l = L(), total = S.xp, nq = l.quiz.length;
   let n = 0; const iv = setInterval(() => { n = Math.min(total, n + Math.ceil(total/30)); $('bigxp').textContent = '+' + n; if (n >= total) clearInterval(iv); }, 30);
-  setTimeout(() => confetti(innerWidth/2, 150, 90), 250);
-  const usedChunks = l.chunks.length, extra = l.tips.length;
-  $('did').innerHTML = [
-    ['var(--gold)','💬',`Aprendeu <b>${usedChunks} expressões novas</b> que nativos usam`],
-    ['var(--sky)','⚡',`Acertou <b>${S.correct} de ${l.quiz.length}</b> no Lightning Challenge`],
-    ['var(--teal)','🎧',`Entendeu um <b>áudio em inglês</b> de uma conversa real${S.usedHelp.slow||S.usedHelp.tr?' (com ajuda, e tudo bem!)':''}`],
-    ['var(--coral)', S.replyKind==='audio'?'🎤':'✍️', S.replyKind==='audio' ? `<b>Falou</b> sua meta para 2027 em inglês` : `<b>Escreveu</b> sua meta para 2027 em inglês`],
-    ['var(--violet)','🧠',`Viu <b>${extra} palavras e expressões extras</b> para usar no dia a dia`]
-  ].map(([c,ic,t]) => `<div><span class="ic" style="background:${c}">${ic}</span><span>${t}</span></div>`).join('');
-  // painel: XP por habilidade
-  const sk = [['Vocabulário','var(--gold)', 10 + S.correct*5],['Gramática','var(--violet)', S.correct*5],['Listening','var(--sky)', 15 + (S.usedHelp.tr?0:5)],[S.replyKind==='audio'?'Speaking':'Escrita','var(--coral)', 30]];
-  const mx = 40; $('skills').innerHTML = sk.map(([n,c,v]) => `<div class="skill" style="--c:${c}"><div class="h"><span>${n}</span><span>+${v} XP</span></div><div class="bar"><i data-w="${Math.min(100, v/mx*100)}"></i></div></div>`).join('');
-  // gráfico de vocabulário
-  const vc = [['Vistas', usedChunks + extra, 'var(--sky)'],['Praticadas', usedChunks + Math.min(2, S.correct), 'var(--gold)'],['No seu caderno', usedChunks, 'var(--green)']];
-  const vmax = Math.max(...vc.map(v => v[1]));
-  $('vocab').innerHTML = vc.map(([n,v,c]) => `<div class="col"><b style="color:${c}">${v}</b><i data-h="${v/vmax*100}" style="background:linear-gradient(180deg,${c},color-mix(in srgb,${c} 55%,#000))"></i><span>${n}</span></div>`).join('');
-  setTimeout(() => { document.querySelectorAll('#skills .bar i').forEach(b => b.style.width = b.dataset.w + '%'); document.querySelectorAll('#vocab i').forEach(b => b.style.height = (b.dataset.h*0.72) + '%'); }, 400);
+  setTimeout(() => confetti(innerWidth/2, 140, 90), 250);
   $('lvlbd').textContent = '⭐ ' + total;
-  // cartão de meta
-  const gi = $('goalin'); gi.value = S.replyKind === 'text' ? S.replyText.split(/(?<=[.!?])\s/)[0].slice(0,120) : '';
-  const upd = () => { $('gq').textContent = '"' + (gi.value.trim() || '...') + '"'; }; gi.oninput = upd; upd();
-  $('gwho').textContent = '— ' + S.name + ' · Mapa de Missões';
+  // métricas principais
+  $('mets').innerHTML = [['var(--sky)', `${S.correct}/${nq}`, 'acertos no Lightning'], ['var(--gold)', l.chunks.length, 'expressões novas'], ['var(--violet)', '+' + l.tips.length, 'palavras extras']]
+    .map(([c,v,k]) => `<div class="met" style="--c:${c}"><b>${v}</b><span>${k}</span></div>`).join('');
+  // XP por habilidade
+  const sk = [['Vocabulário','var(--gold)', 10 + S.correct*5],['Gramática','var(--violet)', S.correct*5],['Listening','var(--sky)', 15 + (S.usedHelp.tr?0:5)],[S.replyKind==='audio'?'Speaking':'Escrita','var(--coral)', 30]];
+  $('skills').innerHTML = sk.map(([nm,c,v]) => `<div class="skill" style="--c:${c}"><div class="h"><span>${nm}</span><span>+${v} XP</span></div><div class="bar"><i data-w="${Math.min(100, v/40*100)}"></i></div></div>`).join('');
+  setTimeout(() => document.querySelectorAll('#skills .bar i').forEach(b => b.style.width = b.dataset.w + '%'), 400);
+  // feedback a partir dos erros do Lightning Challenge
+  const wrong = l.quiz.filter((q,i) => !S['r'+i]);
+  const next = { 1:'Pra fixar: escreva 3 frases sobre você com <b>My goal is to…</b> e <b>I want to…</b>.',
+                 2:'Pra fixar: grave um áudio de 30s contando seus planos com <b>I\'ve been meaning to…</b> e <b>I\'m gonna start…</b>.',
+                 3:'Pra fixar: use <b>get around to</b> e <b>stick with it</b> numa conversa real esta semana.' }[S.level];
+  $('fb').innerHTML = wrong.length
+    ? `<div class="fh">Onde você precisa melhorar</div><div class="sub">Revise estes pontos antes da próxima missão:</div><ul>${wrong.map(q => `<li>${q.topic}</li>`).join('')}</ul><p class="sub" style="margin-top:10px;color:#d6dbf3">${next}</p>`
+    : `<div class="fh">Mandou muito bem! Você acertou tudo 🎯</div><div class="ok"><ul><li>Você já reconhece as estruturas da missão. Agora o desafio é <b>usar sem pensar</b>.</li></ul></div><p class="sub" style="margin-top:10px;color:#d6dbf3">${next}</p>`;
   // vídeo + oferta
   $('yt').href = CONFIG.video.url; $('ytTitle').textContent = CONFIG.video.title; $('ytSub').textContent = CONFIG.video.sub;
   $('loteLbl').textContent = CONFIG.lote; $('priceLbl').textContent = CONFIG.price; $('deadlineLbl').innerHTML = `${CONFIG.deadline} · depois <s>${CONFIG.oldPrice}</s>`;
   $('checkout').href = CONFIG.checkoutUrl;
-  const waText = () => `Oi, Luis! Terminei a missão demo do Mapa de Missões 🗺️ (nível ${l.name}).` + (gi.value.trim() ? `\nMinha meta para 2027: "${gi.value.trim()}"` : '');
-  $('wa').onclick = e => { e.preventDefault(); window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(waText())}`, '_blank'); };
+  const waText = `Oi, Luis! Terminei a missão demo do Mapa de Missões 🗺️ (nível ${l.name}). Acertei ${S.correct} de ${nq} no Lightning Challenge!`;
+  $('wa').onclick = e => { e.preventDefault(); window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(waText)}`, '_blank'); };
 }
 hud();
 </script>
