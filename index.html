@@ -485,6 +485,10 @@ const intro = new Audio('audio/intro.mp3'); intro.volume = 0.6; intro.preload = 
 function playIntro(){ if (introPlayed) return; intro.play().then(() => { introPlayed = true; }).catch(() => {}); }
 playIntro();
 ['pointerdown','keydown','touchstart'].forEach(ev => window.addEventListener(ev, playIntro, {once:false, passive:true}));
+// som de clique: só nos botões que avançam ou mudam de tela
+const clickSfx = new Audio('audio/click.mp3'); clickSfx.preload = 'auto';
+function playClick(){ const c = clickSfx.cloneNode(); c.volume = 0.5; c.play().catch(() => {}); }
+document.addEventListener('click', e => { const b = e.target.closest('#go, #toQuiz, #qnext, #finish, #checkout, #wa, .tab'); if (b && !b.disabled && !b.classList.contains('lock')) playClick(); }, true);
 $('enter').onclick = () => { playIntro(); $('sc-cover').classList.remove('on'); show('sc-welcome'); };
 function hud(){ document.querySelectorAll('[data-hud]').forEach(h => h.innerHTML = `<span class="pill st">🔥 ${S.level ? (S.done?1:0) : 0}</span><span class="pill xp">⭐ <b>${S.xp}</b></span>`); }
 function addXP(n, el){
