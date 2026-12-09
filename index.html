@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1530">
+<title>Missão Demo · Mapa de Missões</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#080c1b;--panel:rgba(24,31,64,.9);--line:rgba(236,235,245,.09);--text:#f1f0f8;--muted:#9aa3c6;
+  --gold:#f5c451;--teal:#34d6c1;--violet:#a98bff;--coral:#ff8273;--sky:#5bb8ff;--green:#4fdc8a;--flame:#ff7a3d;--red:#ff5d6c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-variant-numeric:lining-nums}
+html,body{background:var(--ink);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(70% 40% at 90% 0%,rgba(245,196,81,.14),transparent 70%),radial-gradient(70% 45% at 0% 40%,rgba(90,110,220,.18),transparent 70%),linear-gradient(180deg,#0f1634,#080c1b 70%);background-attachment:fixed}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.app{max-width:460px;margin:0 auto;min-height:100vh;position:relative;padding:0 18px 40px}
+.screen{display:none;animation:in .35s ease both}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-2px}
+.kick{font-family:Cinzel;font-weight:700;font-size:10px;letter-spacing:.2em;color:var(--c,var(--gold))}
+h1{font-family:"Cormorant Garamond",Cormorant;font-weight:700;font-size:34px;line-height:1}
+h2{font-size:17px;font-weight:800}
+.sub{color:var(--muted);font-size:13px;line-height:1.45}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
+.tile{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;flex:none;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--c) 100%,#fff 18%),color-mix(in srgb,var(--c) 70%,#000 30%));box-shadow:0 8px 18px -6px var(--c)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border-radius:16px;font-weight:800;font-size:16px;color:#241604;
+  background:linear-gradient(180deg,#ffe08a,var(--gold));box-shadow:0 12px 28px -10px rgba(245,196,81,.75);transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0 10px;position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0f1634 70%,transparent)}
+.brand{display:flex;align-items:center;gap:7px;font-family:Cinzel;font-weight:700;font-size:10.5px;letter-spacing:.18em;color:#ffe3a0}
+.brand svg{width:20px;height:20px;color:var(--gold)}
+.hud{display:flex;gap:6px}
+.pill{display:flex;align-items:center;gap:5px;font-weight:800;font-size:13px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.pill.xp{color:var(--gold)}.pill.st{color:var(--flame)}
+.bump{animation:bump .5s ease}
+@keyframes bump{40%{transform:scale(1.25)}}
+
+/* cover */
+#sc-cover{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;
+  background:radial-gradient(70% 50% at 50% 42%,#2a3a86 0%,#0d1330 60%,#080c1b 100%)}
+#sc-cover.on{display:flex}
+#sc-cover::before{content:"";position:absolute;inset:0;opacity:.6;background-image:radial-gradient(1px 1px at 14% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 82% 18%,#fffb 50%,transparent 51%),radial-gradient(1.3px 1.3px at 90% 52%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 8% 60%,#fffa 50%,transparent 51%),radial-gradient(1px 1px at 24% 88%,#fff8 50%,transparent 51%),radial-gradient(1.2px 1.2px at 72% 84%,#fff9 50%,transparent 51%);animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.3}}
+.cv-rose{width:150px;height:150px;color:var(--gold);filter:drop-shadow(0 0 30px rgba(245,196,81,.6));animation:roseIn 1.4s cubic-bezier(.2,.9,.3,1.2) both,spin 30s linear 1.4s infinite}
+@keyframes roseIn{from{opacity:0;transform:scale(.3) rotate(-120deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.cv-brand{font-family:Cinzel;font-weight:700;font-size:30px;letter-spacing:.08em;line-height:1.15;color:#ffe3a0;margin-top:22px;animation:up .8s .7s ease both}
+.cv-rule{width:140px;height:1.5px;margin:16px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:grow .8s 1s ease both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.cv-tag{font-family:Cinzel;font-weight:700;font-size:11px;letter-spacing:.3em;color:#c3c9e6;animation:up .8s 1.15s ease both}
+.cv-sub{margin-top:18px;font-family:"Cormorant Garamond",Cormorant;font-style:italic;font-weight:600;font-size:22px;color:#e4e0f2;animation:up .8s 1.35s ease both}
+.cv-btn{margin-top:34px;width:auto;padding:15px 34px;animation:up .8s 1.7s ease both,glowp 2s 2.5s ease-in-out infinite}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes glowp{50%{box-shadow:0 12px 40px -6px rgba(245,196,81,.95)}}
+/* tabs */
+.tabs{display:flex;gap:6px;padding:4px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:14px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;font-size:11.5px;font-weight:700;color:#7d86ab;position:relative}
+.tab .ti{font-size:17px;line-height:1}
+.tab.cur{background:linear-gradient(180deg,rgba(245,196,81,.25),rgba(245,196,81,.1));color:#ffe3a0;box-shadow:inset 0 0 0 1px rgba(245,196,81,.5)}
+.tab.done{color:var(--green)}
+.tab.lock{opacity:.5}
+.tab .st{position:absolute;top:3px;right:5px;font-size:10px}
+.chat .tabs{margin:10px 12px 0}
+/* welcome */
+.hero{text-align:center;padding:18px 0 8px}
+.rose{width:96px;height:96px;color:var(--gold);filter:drop-shadow(0 0 22px rgba(245,196,81,.5));animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1{font-size:40px;margin-top:14px}
+.hero h1 em{display:block;font-style:italic;color:var(--gold)}
+.field{margin-top:22px}
+.field label{display:block;font-weight:700;font-size:13px;margin-bottom:8px}
+.field input{width:100%;padding:15px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:16px;outline:none}
+.field input:focus{border-color:var(--gold)}
+.levels{display:flex;flex-direction:column;gap:9px}
+.lv{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;text-align:left;background:rgba(255,255,255,.04);border:1.5px solid var(--line);transition:.15s}
+.lv b{display:block;font-size:15px}
+.lv span{font-size:12px;color:var(--muted)}
+.lv.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.lv .ck{margin-left:auto;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent}
+.lv.sel .ck{background:var(--c);border-color:var(--c);color:#0b1020}
+
+/* mission */
+.mhead{border-radius:24px;padding:20px 18px;position:relative;overflow:hidden;background:linear-gradient(150deg,#e9a93a,#b86a24 50%,#5a2f1f);box-shadow:0 18px 40px -14px rgba(245,170,70,.6)}
+.mhead .art{position:absolute;right:-30px;top:-30px;width:170px;height:170px;color:rgba(255,240,200,.18)}
+.mhead .kick{color:#fff3d0}
+.mhead h1{color:#fff;font-size:34px;margin:6px 0 10px;max-width:260px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:5px 9px;border-radius:9px;background:rgba(0,0,0,.22);color:#fff4dc}
+.goal{margin-top:12px;font-size:14px;line-height:1.45;color:#fff;font-weight:600}
+.steps{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.step{display:flex;gap:12px;align-items:center}
+.step .n{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#0b1020;flex:none}
+.step b{font-size:14px;display:block}
+.chunk{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold)}
+.chunk .t{font-weight:800;font-size:16px;color:var(--gold)}
+.chunk .pt{font-size:12px;color:var(--muted);margin-top:2px}
+.chunk .ex{font-size:13.5px;margin-top:7px;line-height:1.4}
+.chunk .ex i{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:2px}
+.say{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(245,196,81,.14);color:var(--gold);font-size:16px}
+.sec{margin-top:22px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.sec h2{font-size:16px}
+
+/* lightning */
+.lhead{display:flex;align-items:center;gap:12px;margin-top:6px}
+.lhead h1{font-size:30px}
+.dots{display:flex;gap:6px;margin-top:14px}
+.dots i{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.1)}
+.dots i.ok{background:var(--green)}.dots i.no{background:var(--red)}.dots i.cur{background:var(--gold)}
+.qcard{margin-top:18px;padding:20px 18px}
+.qtype{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--sky);text-transform:uppercase}
+.qtext{font-size:20px;font-weight:700;line-height:1.35;margin-top:8px}
+.qtext .gap{display:inline-block;min-width:70px;border-bottom:2.5px solid var(--gold);text-align:center;color:var(--gold)}
+.qtext .wrong{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.opt{display:flex;align-items:center;gap:12px;padding:14px 15px;border-radius:14px;text-align:left;font-size:15px;font-weight:600;background:rgba(255,255,255,.05);border:1.5px solid var(--line);transition:.15s}
+.opt .k{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;background:rgba(255,255,255,.08);flex:none}
+.opt.right{border-color:var(--green);background:rgba(79,220,138,.14)}
+.opt.right .k{background:var(--green);color:#06301a}
+.opt.bad{border-color:var(--red);background:rgba(255,93,108,.12)}
+.opt.bad .k{background:var(--red);color:#fff}
+.opt.dim{opacity:.45}
+.explain{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.45;display:none}
+.explain.ok{display:block;background:rgba(79,220,138,.12);border:1px solid rgba(79,220,138,.4)}
+.explain.no{display:block;background:rgba(255,93,108,.1);border:1px solid rgba(255,93,108,.4)}
+.explain .et{display:block;font-weight:800;margin-bottom:3px}
+
+/* chat */
+.chat{margin:0 -18px;min-height:calc(100vh - 60px);display:flex;flex-direction:column;background:#0b1126}
+.chead{display:flex;align-items:center;gap:11px;padding:12px 16px;background:#141c3d;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;margin-top:10px}
+.chead .av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:linear-gradient(145deg,#ff9a7a,#d9465b);color:#fff;font-size:16px}
+.chead b{font-size:15px}
+.chead span{display:block;font-size:12px;color:var(--green)}
+.chead .back{font-size:20px;color:var(--muted)}
+.msgs{flex:1;padding:16px 14px 10px;display:flex;flex-direction:column;gap:8px;
+  background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:18px 18px}
+.daypill{align-self:center;font-size:11px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.06);padding:4px 10px;border-radius:8px;margin-bottom:4px}
+.b{max-width:82%;padding:9px 12px 7px;border-radius:16px;font-size:15px;line-height:1.4;position:relative;animation:pop .3s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+.b.them{align-self:flex-start;background:#1d2752;border-top-left-radius:4px}
+.b.me{align-self:flex-end;background:#1f6b52;border-top-right-radius:4px}
+.b .tm{display:block;text-align:right;font-size:10px;color:rgba(255,255,255,.55);margin-top:2px}
+.b.model{background:#2a2160;border:1px solid rgba(169,139,255,.45)}
+.b.model .lbl{font-size:11px;font-weight:800;color:var(--violet);margin-bottom:4px;display:block}
+.voice{display:flex;align-items:center;gap:10px;min-width:220px}
+.voice .pl{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);font-size:15px;flex:none}
+.voice .wv{display:flex;gap:2px;align-items:center;height:28px;flex:1}
+.voice .wv i{display:block;width:3px;border-radius:2px;background:rgba(255,255,255,.45)}
+.voice .wv i.on{background:#fff}
+.voice .du{font-size:11px;color:rgba(255,255,255,.7);min-width:30px}
+.typing{align-self:flex-start;background:#1d2752;border-radius:16px;border-top-left-radius:4px;padding:12px 14px;display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#aab3d8;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.25}}
+.helps{display:flex;gap:7px;flex-wrap:wrap;align-self:flex-start;margin:2px 0 4px}
+.help{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#d6dbf3}
+.help.on{border-color:var(--sky);color:var(--sky);background:rgba(91,184,255,.1)}
+.panel{align-self:stretch;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.5;animation:pop .3s ease both}
+.panel.tr{background:rgba(91,184,255,.08);border:1px solid rgba(91,184,255,.35)}
+.panel.tip{background:rgba(245,196,81,.07);border:1px solid rgba(245,196,81,.35)}
+.panel .ph{font-size:11px;font-weight:800;letter-spacing:.08em;margin-bottom:6px;text-transform:uppercase}
+.panel.tr .ph{color:var(--sky)}.panel.tip .ph{color:var(--gold)}
+.panel .tipi{padding:7px 0;border-top:1px solid var(--line)}
+.panel .tipi:first-of-type{border-top:0}
+.panel .tipi b{color:var(--gold)}
+.panel .tipi i{display:block;font-style:normal;font-size:12.5px;color:var(--muted)}
+.task{align-self:center;text-align:center;font-size:13px;font-weight:700;color:#ffe3a0;background:rgba(245,196,81,.1);border:1px dashed rgba(245,196,81,.5);padding:9px 12px;border-radius:12px;margin:6px 0;max-width:92%}
+.composer{position:sticky;bottom:0;display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#141c3d;border-top:1px solid var(--line)}
+.composer textarea{flex:1;resize:none;min-height:46px;max-height:120px;padding:12px 16px;border-radius:24px;background:#0b1126;border:1px solid var(--line);font-size:15px;outline:none;line-height:1.4}
+.round{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;color:#fff;flex:none;background:#1f9d6e;box-shadow:0 6px 16px -6px rgba(31,157,110,.8)}
+.rec{flex:1;display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-radius:24px;background:#0b1126;border:1px solid rgba(255,93,108,.5)}
+.rec .dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+.rec .tmr{font-weight:800;font-variant-numeric:tabular-nums}
+.rec .cancel{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted)}
+.rec .lvl{display:flex;gap:2px;align-items:center;height:22px}
+.rec .lvl i{width:3px;border-radius:2px;background:var(--red)}
+.donebar{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:#141c3d;border-top:1px solid var(--line);position:sticky;bottom:0}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;background:#1d2752;border:1px solid var(--line);padding:11px 16px;border-radius:14px;font-size:13.5px;font-weight:600;max-width:88vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:pop .3s ease both}
+
+/* reward */
+.win{text-align:center;padding-top:6px;position:relative}
+.rays{position:absolute;left:50%;top:70px;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;opacity:.3;pointer-events:none;
+  background:repeating-conic-gradient(rgba(245,196,81,.6) 0 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 0 20%,transparent 62%);mask:radial-gradient(circle,#000 0 20%,transparent 62%);animation:spin 30s linear infinite}
+.bigxp{position:relative;font-weight:900;font-size:76px;line-height:1;letter-spacing:-.03em;margin-top:22px;
+  background:linear-gradient(180deg,#fff3c4,#f5c451 55%,#e08a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(245,196,81,.55))}
+.bigxp small{font-size:30px;margin-left:4px}
+.win h1{position:relative;margin-top:6px}
+.badges{display:flex;gap:9px;margin-top:18px}
+.bd{flex:1;padding:12px 8px;border-radius:16px;text-align:center;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,#141a3a),#141a3a)}
+.bd .v{font-weight:900;font-size:20px;color:var(--c);display:flex;align-items:center;justify-content:center;gap:5px}
+.bd .k{font-size:11px;color:#c8cde6;margin-top:3px}
+.did{display:flex;flex-direction:column;gap:9px}
+.did div{display:flex;gap:11px;align-items:center;font-size:14px;line-height:1.35}
+.did .ic{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;font-size:15px}
+.skill{margin-top:11px}
+.skill .h{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:5px}
+.skill .h span:last-child{color:var(--c)}
+.skill .bar{height:9px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.skill .bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--c);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.vocab{display:flex;align-items:flex-end;gap:12px;height:120px;margin-top:14px;padding:0 6px}
+.vocab .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.vocab .col i{display:block;width:100%;border-radius:10px 10px 4px 4px;height:0;transition:height 1.2s cubic-bezier(.2,.8,.2,1)}
+.vocab .col b{font-size:18px}
+.vocab .col span{font-size:11px;color:var(--muted);text-align:center;line-height:1.2}
+.trail{display:flex;align-items:center;gap:0;margin-top:14px}
+.node{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.node.done{background:radial-gradient(circle at 35% 30%,#8ff0b8,#2fb46b);color:#06301a;box-shadow:0 0 0 5px rgba(79,220,138,.18)}
+.node.lock{background:#161d40;border:1.5px solid #2c3670;color:#5d6688}
+.link{flex:1;height:0;border-top:3px dashed #2c3670;margin:0 6px}
+.link.ok{border-top:3px solid var(--green)}
+.nextph{margin-top:12px;display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;background:rgba(169,139,255,.08);border:1px solid rgba(169,139,255,.35);font-size:13.5px}
+.nextph b{color:var(--violet)}
+.goalcard{margin-top:12px;border-radius:22px;padding:22px 20px;text-align:center;position:relative;overflow:hidden;
+  background:radial-gradient(80% 60% at 50% 0%,rgba(245,196,81,.35),transparent 70%),linear-gradient(160deg,#25336a,#121a38);border:1.5px solid rgba(245,196,81,.6)}
+.goalcard .kick{color:#ffe3a0}
+.goalcard .gq{font-family:"Cormorant Garamond",Cormorant;font-weight:700;font-size:27px;line-height:1.1;margin:12px 0}
+.goalcard .who{font-size:13px;color:#cdd3ee;font-weight:600}
+.goalcard .yr{position:absolute;right:-8px;bottom:-26px;font-family:Cinzel;font-weight:700;font-size:86px;color:rgba(245,196,81,.08)}
+.goalin{width:100%;margin-top:10px;padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:15px;outline:none;resize:none}
+.yt{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
+.yt .th{width:76px;height:52px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ff4d5e,#b3172b);font-size:20px;color:#fff}
+.offer{margin-top:24px;border-radius:26px;padding:24px 20px;text-align:center;position:relative;overflow:hidden;
+  background:radial-gradient(90% 60% at 50% 0%,rgba(245,196,81,.25),transparent 70%),linear-gradient(170deg,#1e2a5c,#0f1532);border:1.5px solid rgba(245,196,81,.55)}
+.offer h1{font-size:32px;margin-top:8px}
+.offer .vl{display:inline-block;margin-top:14px;padding:9px 16px;border-radius:12px;font-weight:900;font-size:18px;letter-spacing:.02em;color:#fff;
+  background:linear-gradient(160deg,#ff8a4c,#e0384f 70%);box-shadow:0 12px 30px -10px rgba(240,80,70,.75);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.price{margin-top:14px;font-size:14px;color:#cfd4ee}
+.price b{display:block;font-size:34px;font-weight:900;color:var(--gold);margin-top:2px}
+.price s{color:var(--muted)}
+.offer ul{list-style:none;text-align:left;margin:16px 0;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.offer li{display:flex;gap:9px;align-items:flex-start}
+.offer li svg{color:var(--green);margin-top:2px}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.fx i{position:absolute;display:block;border-radius:2px}
+.floaty{position:fixed;z-index:71;font-weight:900;font-size:22px;color:var(--gold);pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6);animation:fl 1s ease-out forwards}
+@keyframes fl{from{opacity:0;transform:translate(-50%,0) scale(.8)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}to{opacity:0;transform:translate(-50%,-60px) scale(1)}}
+.foot{text-align:center;font-size:11px;color:#5d6688;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ============ CAPA ============ -->
+<section id="sc-cover" class="on">
+  <svg class="cv-rose" viewBox="0 0 100 100" data-rose></svg>
+  <div class="cv-brand">MAPA DE<br>MISSÕES</div>
+  <div class="cv-rule"></div>
+  <div class="cv-tag">MISSÃO DEMO</div>
+  <div class="cv-sub">Seu inglês do dia já está pronto.</div>
+  <button class="btn cv-btn" id="enter">Entrar na missão</button>
+</section>
+
+<!-- ============ 0. BOAS-VINDAS ============ -->
+<section class="screen" id="sc-welcome">
+  <div class="hero">
+    <svg class="rose" viewBox="0 0 100 100" data-rose></svg>
+    <div class="kick" style="margin-top:14px">MAPA DE MISSÕES · MISSÃO DEMO</div>
+    <h1>Minhas metas<em>para 2027</em></h1>
+    <p class="sub" style="margin-top:10px">Uma missão real do app, do jeito que você vai fazer todo dia. Leva uns 5 minutos.</p>
+  </div>
+  <div class="field">
+    <label for="name">Como você se chama?</label>
+    <input id="name" placeholder="Seu primeiro nome" autocomplete="given-name" maxlength="20">
+  </div>
+  <div class="field">
+    <label>Qual é o seu nível hoje?</label>
+    <div class="levels" id="levels"></div>
+  </div>
+  <div style="margin-top:22px"><button class="btn" id="go" disabled>Começar missão <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  <p class="foot">Prévia do Mapa de Missões · o app completo está em desenvolvimento</p>
+</section>
+
+<!-- ============ 1. MISSÃO DO DIA ============ -->
+<section class="screen" id="sc-mission">
+  <div class="top"><div class="brand"><svg viewBox="0 0 100 100" data-mini></svg>MAPA DE MISSÕES</div><div class="hud" data-hud></div></div><div data-tabs></div>
+  <div class="mhead">
+    <svg class="art" viewBox="0 0 100 100" data-rose></svg>
+    <div class="kick">FASE 1 · <span data-lvname></span></div>
+    <h1>Minhas metas para 2027</h1>
+    <div class="tags"><span>⏱ ~5 min</span><span>⚡ Lightning Challenge</span><span>💬 Conversa real</span></div>
+    <p class="goal">🎯 Objetivo: no fim desta missão, você vai conseguir <b>contar sua meta para 2027 em inglês</b>, por áudio ou texto.</p>
+  </div>
+  <div class="sec"><div class="tile" style="--c:var(--sky)">🧭</div><h2>Como fazer</h2></div>
+  <div class="card steps">
+    <div class="step"><div class="n" style="background:var(--gold)">1</div><div><b>Aprenda as 3 expressões</b><span class="sub">Ouça cada uma e leia o exemplo</span></div></div>
+    <div class="step"><div class="n" style="background:var(--sky)">2</div><div><b>Lightning Challenge</b><span class="sub">4 perguntas rápidas valendo XP</span></div></div>
+    <div class="step"><div class="n" style="background:var(--green)">3</div><div><b>Responda a Emma</b><span class="sub">Ela te manda um áudio; você conta sua meta</span></div></div>
+  </div>
+  <div class="sec"><div class="tile" style="--c:var(--gold)">💬</div><h2>Expressões da missão</h2></div>
+  <div id="chunks" style="display:flex;flex-direction:column;gap:9px"></div>
+  <div style="margin-top:22px"><button class="btn" id="toQuiz">⚡ Começar o Lightning Challenge</button></div>
+</section>
+
+<!-- ============ 2. LIGHTNING CHALLENGE ============ -->
+<section class="screen" id="sc-quiz">
+  <div class="top"><div class="brand"><svg viewBox="0 0 100 100" data-mini></svg>MAPA DE MISSÕES</div><div class="hud" data-hud></div></div><div data-tabs></div>
+  <div class="lhead"><div class="tile" style="--c:var(--sky)">⚡</div><div><div class="kick" style="--c:var(--sky)">DESAFIO RELÂMPAGO</div><h1>Lightning Challenge</h1></div></div>
+  <div class="dots" id="dots"></div>
+  <div class="card qcard">
+    <div class="qtype" id="qtype"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <div class="explain" id="explain"></div>
+  </div>
+  <div style="margin-top:16px"><button class="btn" id="qnext" style="display:none">Próxima</button></div>
+</section>
+
+<!-- ============ 3. CONVERSA COM A EMMA ============ -->
+<section class="screen" id="sc-chat">
+  <div class="chat">
+    <div data-tabs></div>
+    <div class="chead"><div class="av">E</div><div style="flex:1"><b>Emma 🇺🇸</b><span id="cstatus">online</span></div><div class="hud" data-hud></div></div>
+    <div class="msgs" id="msgs"><div class="daypill">HOJE</div></div>
+    <div class="composer" id="composer">
+      <textarea id="txt" rows="1" placeholder="Responda em inglês..."></textarea>
+      <button class="round" id="actBtn" aria-label="Gravar áudio">🎤</button>
+    </div>
+    <div class="donebar" id="donebar" style="display:none"><button class="btn" id="finish">🏆 Concluir missão</button></div>
+  </div>
+</section>
+
+<!-- ============ 4. RECOMPENSA + OFERTA ============ -->
+<section class="screen" id="sc-win">
+  <div class="win">
+    <div class="rays"></div>
+    <div class="kick" style="position:relative;margin-top:18px">FASE 1 CONCLUÍDA</div>
+    <div class="bigxp"><span id="bigxp">+0</span><small>XP</small></div>
+    <h1>Missão cumprida, <span data-name></span>!</h1>
+  </div>
+  <div class="badges">
+    <div class="bd" style="--c:var(--flame)"><div class="v">🔥 1</div><div class="k">dia de streak</div></div>
+    <div class="bd" style="--c:var(--gold)"><div class="v" id="lvlbd">⭐ Nv 1</div><div class="k">XP total</div></div>
+    <div class="bd" style="--c:var(--violet)"><div class="v">🏅</div><div class="k">Primeira Missão</div></div>
+  </div>
+
+  <div class="sec"><div class="tile" style="--c:var(--green)">✅</div><h2>O que você fez hoje</h2></div>
+  <div class="card did" id="did"></div>
+
+  <div class="sec"><div class="tile" style="--c:var(--sky)">📊</div><h2>Seu painel de evolução</h2></div>
+  <div class="card">
+    <div class="sub" style="font-weight:700;color:#d6dbf3">XP ganho por habilidade</div>
+    <div id="skills"></div>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="sub" style="font-weight:700;color:#d6dbf3">Seu vocabulário nesta missão</div>
+    <div class="vocab" id="vocab"></div>
+  </div>
+
+  <div class="sec"><div class="tile" style="--c:var(--violet)">🗺️</div><h2>Sua trilha</h2></div>
+  <div class="card">
+    <div class="trail"><div class="node done">✓</div><div class="link ok"></div><div class="node lock">🔒</div><div class="link"></div><div class="node lock">🔒</div><div class="link"></div><div class="node lock">🔒</div></div>
+    <div class="nextph">🔒 <span>Amanhã: <b>Fase 2 · Contando sua rotina</b></span></div>
+  </div>
+
+  <div class="sec"><div class="tile" style="--c:var(--gold)">✨</div><h2>Seu cartão de meta</h2></div>
+  <p class="sub">Escreva sua meta em uma frase. Depois tire print e mande no grupo!</p>
+  <textarea class="goalin" id="goalin" rows="2" maxlength="120" placeholder="Ex: My goal is to speak English with confidence."></textarea>
+  <div class="goalcard"><div class="yr">2027</div><div class="kick">MINHA META PARA 2027</div><div class="gq" id="gq"></div><div class="who" id="gwho"></div></div>
+
+  <div class="sec"><div class="tile" style="--c:var(--red)">▶</div><h2>Pra continuar hoje</h2></div>
+  <a class="card yt" id="yt" target="_blank" rel="noopener"><div class="th">▶</div><div><b style="font-size:14px" id="ytTitle"></b><div class="sub" id="ytSub"></div></div></a>
+
+  <div class="offer">
+    <div class="kick">ESSA FOI A FASE 1 DE 56</div>
+    <h1>Comece 2027 com um caminho, não com mais uma promessa.</h1>
+    <div class="vl">VAGAS LIMITADAS</div>
+    <ul>
+      <li><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Uma missão como essa <b>todo dia</b>, numa trilha pensada pra você</span></li>
+      <li><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Portal de Estudos, flashcards e Painel de Evolução</span></li>
+      <li><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Comunidade pra praticar conversação, com <b>meu acompanhamento e feedback</b></span></li>
+      <li><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ranking semanal com prêmios</span></li>
+    </ul>
+    <div class="price">Turma fundadora · <span id="loteLbl"></span><b id="priceLbl"></b><span id="deadlineLbl"></span></div>
+    <div style="margin-top:16px"><a class="btn" id="checkout" target="_blank" rel="noopener" style="text-decoration:none">Garantir minha vaga</a></div>
+    <div style="margin-top:9px"><a class="btn ghost" id="wa" target="_blank" rel="noopener" style="text-decoration:none;font-size:14px">Contar pro Luis que fiz a missão</a></div>
+  </div>
+  <p class="foot">Mapa de Missões · Luis Mota</p>
+</section>
+</div>
+<div class="fx" id="fx"></div>
+
+<script>
+/* =====================================================================
+   CONFIG — o que você precisa editar antes de publicar
+   ===================================================================== */
+const CONFIG = {
+  checkoutUrl: "https://mapa-de-missoes.vercel.app",
+  whatsapp: "5519982078508",
+  lote: "1º lote", price: "R$ 49,90", oldPrice: "R$ 149", deadline: "até domingo, 23h59",
+  video: { url: "https://www.youtube.com/watch?v=u5AHBqh2Ujs", title: "Talking about the New Year", sub: "Real Easy English · pra continuar praticando hoje" },
+  // Áudios da Emma (ElevenLabs). Versão lenta: usa o arquivo 'slow' se existir; senão toca o normal a 75%. Se um arquivo faltar, o app usa a voz do navegador.
+  audioFiles: {
+    1:{emma:"audio/emma-1.mp3", slow:"audio/emma-1-slow.mp3", model:"audio/model-1.mp3"},
+    2:{emma:"audio/emma-2.mp3", model:"audio/model-2.mp3"},
+    3:{emma:"audio/emma-3.mp3", model:"audio/model-3.mp3"} }
+};
+
+/* =====================================================================
+   CONTEÚDO POR NÍVEL
+   ===================================================================== */
+const LEVELS = {
+  1:{ name:"Iniciante", icon:"🌱", c:"var(--green)", desc:"Entendo pouco e falo frases simples",
+    chunks:[
+      {t:"My goal is to…", pt:"Minha meta é…", ex:"My goal is to travel to Canada.", exPt:"Minha meta é viajar para o Canadá."},
+      {t:"I want to…", pt:"Eu quero…", ex:"I want to learn to cook.", exPt:"Eu quero aprender a cozinhar."},
+      {t:"This year, I will…", pt:"Este ano, eu vou…", ex:"This year, I will study English every day.", exPt:"Este ano, eu vou estudar inglês todo dia."}],
+    quiz:[
+      {type:"Complete a lacuna", q:"My goal ___ to travel to Canada.", opts:["is","are","be"], a:0, why:"Com <b>goal</b> (singular), usamos <b>is</b>: \"My goal <b>is</b> to…\""},
+      {type:"Qual frase está certa?", q:"Escolha a versão correta:", opts:["I want travel to Canada.","I want to travel to Canada.","I wants travel to Canada."], a:1, why:"Depois de <b>want</b> vem <b>to</b> + verbo: \"I want <b>to</b> travel\"."},
+      {type:"Qual soa mais natural?", q:"\"Este ano, eu vou estudar mais.\"", opts:["This year, I will study more.","This year I go to study more.","In this year I study more."], a:0, why:"<b>This year, I will…</b> é o jeito natural de falar de planos para o ano."},
+      {type:"Complete a lacuna", q:"My goal is to travel. ___ about you?", opts:["What","How","Who"], a:0, why:"<b>What about you?</b> = \"E você?\". Ótimo para devolver a pergunta numa conversa."}],
+    emma:"Hi! Happy New Year! My goal for 2027 is to run a 5K. I also want to read more books. What about you? What is your goal for 2027?",
+    question:"What is your goal for 2027?",
+    task:"Responda a Emma: conte sua meta para 2027 usando <b>My goal is to…</b> ou <b>I want to…</b>",
+    tips:[{t:"learn to…", ex:"I want to learn to swim.", pt:"aprender a…"},{t:"travel to…", ex:"My goal is to travel to Portugal.", pt:"viajar para…"},
+          {t:"get a new job", ex:"This year, I will get a new job.", pt:"conseguir um novo emprego"},{t:"save money", ex:"I want to save money.", pt:"economizar dinheiro"}],
+    reply:"Wow, I love that! 🙌 You can do it!",
+    model:"My goal for 2027 is to speak English better. I want to travel to Canada!",
+    help:true },
+  2:{ name:"Intermediário", icon:"🌿", c:"var(--sky)", desc:"Me viro, mas travo na hora de falar",
+    chunks:[
+      {t:"I'm planning to…", pt:"Estou planejando…", ex:"I'm planning to change jobs next year.", exPt:"Estou planejando mudar de emprego ano que vem."},
+      {t:"I'm going to start…", pt:"Vou começar a…", ex:"I'm going to start going to the gym.", exPt:"Vou começar a ir à academia."},
+      {t:"I'd love to be able to…", pt:"Eu adoraria conseguir…", ex:"I'd love to be able to watch series without subtitles.", exPt:"Eu adoraria conseguir ver séries sem legenda."}],
+    quiz:[
+      {type:"Complete a lacuna", q:"I'm planning ___ a new job.", opts:["to get","getting","get"], a:0, why:"<b>plan to</b> + verbo: \"I'm planning <b>to get</b>…\""},
+      {type:"Corrija a frase", q:"I'm going to start <span class='wrong'>go</span> to the gym.", opts:["start going","start to going","starts go"], a:0, why:"Depois de <b>start</b>, o mais natural é o verbo com <b>-ing</b>: \"start <b>going</b>\"."},
+      {type:"Complete a lacuna", q:"I'd love to be able ___ series without subtitles.", opts:["to watch","watch","watching"], a:0, why:"<b>be able to</b> + verbo: \"be able <b>to watch</b>\"."},
+      {type:"Qual soa mais natural?", q:"\"Quais são seus planos para 2027?\"", opts:["What are your plans for 2027?","Which are your plans to 2027?","What plans you have for 2027?"], a:0, why:"<b>What are your plans for…?</b> é a pergunta natural. Usamos <b>for</b>, não \"to\"."}],
+    emma:"Hey! So, I've been thinking about my plans for 2027. I'm planning to change jobs, and I'm going to start going to the gym three times a week. I'd love to be able to cook more at home, too. What about you? What are you planning to do in 2027?",
+    question:"What are you planning to do in 2027?",
+    task:"Responda a Emma: conte seus planos para 2027 usando pelo menos <b>2 expressões</b> da missão",
+    tips:[{t:"get in shape", ex:"I'm going to start running to get in shape.", pt:"entrar em forma"},{t:"stick to (a plan)", ex:"This time, I'm going to stick to my plan.", pt:"seguir firme (num plano)"},
+          {t:"move abroad", ex:"I'm planning to move abroad.", pt:"morar fora"},{t:"pick up (a hobby)", ex:"I'd love to pick up the guitar.", pt:"começar (um hobby)"}],
+    reply:"That's amazing! 🙌 Let's keep each other accountable this year!",
+    model:"I'm planning to get a new job, and I'm going to start studying English every day. I'd love to be able to watch series without subtitles!",
+    help:true },
+  3:{ name:"Avançado", icon:"🌳", c:"var(--violet)", desc:"Converso, mas quero soar mais natural",
+    chunks:[
+      {t:"I've made up my mind to…", pt:"Eu decidi de vez que vou…", ex:"I've made up my mind to quit sugar.", exPt:"Decidi de vez parar com o açúcar."},
+      {t:"I'm determined to…", pt:"Estou determinado(a) a…", ex:"I'm determined to stop procrastinating.", exPt:"Estou determinado a parar de procrastinar."},
+      {t:"By the end of the year, I'll have…", pt:"Até o fim do ano, eu terei…", ex:"By the end of the year, I'll have saved enough to travel.", exPt:"Até o fim do ano, terei economizado o suficiente para viajar."}],
+    quiz:[
+      {type:"Complete a lacuna", q:"I've made up my ___ to quit sugar.", opts:["mind","head","decision"], a:0, why:"A expressão é <b>make up your mind</b> = decidir de vez."},
+      {type:"Complete a lacuna", q:"By the end of the year, I'll ___ saved enough money.", opts:["have","had","be"], a:0, why:"Future perfect: <b>will have</b> + particípio (\"I'll <b>have</b> saved\")."},
+      {type:"Corrija a frase", q:"I'm determined to stop <span class='wrong'>procrastinate</span>.", opts:["stop procrastinating","stop to procrastinate","stopping procrastinate"], a:0, why:"<b>stop + -ing</b> = parar de fazer algo. \"Stop <b>to</b> procrastinate\" significaria parar <i>para</i> procrastinar!"},
+      {type:"Qual soa mais natural?", q:"Alguém diz: \"2027 is going to be my year!\" Você responde:", opts:["I'm rooting for you!","I'm rooting to you!","I root you!"], a:0, why:"<b>I'm rooting for you</b> = \"tô torcendo por você\". Muito usado por nativos."}],
+    emma:"Okay, so 2027 is going to be my year. I've made up my mind to finally launch my own business. I'm determined to stop procrastinating, and by the end of the year, I'll have saved enough to travel to Japan. Honestly, I'm a bit nervous, but excited. What about you? What have you made up your mind to do?",
+    question:"What have you made up your mind to do?",
+    task:"Responda a Emma: conte o que você decidiu para 2027 usando as <b>3 expressões</b> da missão",
+    tips:[{t:"follow through on", ex:"This year, I'll follow through on my plans.", pt:"levar até o fim"},{t:"step out of my comfort zone", ex:"I'm determined to step out of my comfort zone.", pt:"sair da zona de conforto"},
+          {t:"make it happen", ex:"I've made up my mind, and I'm going to make it happen.", pt:"fazer acontecer"},{t:"be fluent in", ex:"By the end of the year, I'll be fluent in English.", pt:"ser fluente em"}],
+    reply:"Love that! 🙌 I'm rooting for you. Let's check in on each other in December!",
+    model:"I've made up my mind to become fluent in English. I'm determined to practice every single day, and by the end of the year, I'll have had my first conversation with a native speaker without freezing.",
+    help:false }
+};
+
+/* =====================================================================
+   ESTADO + UTILITÁRIOS
+   ===================================================================== */
+const S = { name:"", level:0, xp:0, correct:0, answered:false, usedHelp:{}, replyKind:"", replyText:"" };
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const L = () => LEVELS[S.level];
+
+const ROSE = '<g fill="none" stroke="currentColor" stroke-width=".8"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="40" stroke-dasharray="1 2.2"/><circle cx="50" cy="50" r="16"/></g><g fill="currentColor"><path d="M50 4 L55 45 L50 50 L45 45Z"/><path d="M50 96 L45 55 L50 50 L55 55Z" opacity=".55"/><path d="M4 50 L45 45 L50 50 L45 55Z" opacity=".55"/><path d="M96 50 L55 55 L50 50 L55 45Z" opacity=".55"/><path d="M50 50 L68 32 L57 52Z" opacity=".35"/><path d="M50 50 L32 68 L43 48Z" opacity=".35"/><path d="M50 50 L68 68 L52 57Z" opacity=".35"/><path d="M50 50 L32 32 L48 43Z" opacity=".35"/></g>';
+const MINI = '<g fill="none" stroke="currentColor" stroke-width="5"><circle cx="50" cy="50" r="44"/></g><g fill="currentColor"><path d="M50 8 L57 45 L50 50 L43 45Z"/><path d="M50 92 L43 55 L50 50 L57 55Z" opacity=".55"/><path d="M8 50 L45 43 L50 50 L45 57Z" opacity=".55"/><path d="M92 50 L55 57 L50 50 L55 43Z" opacity=".55"/></g>';
+document.querySelectorAll('[data-rose]').forEach(s => s.innerHTML = ROSE);
+document.querySelectorAll('[data-mini]').forEach(s => s.innerHTML = MINI);
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.remove('on')); $(id).classList.add('on'); window.scrollTo(0,0);
+  const ti = TABS.findIndex(t => t.id === id); if (ti >= 0){ S.tab = ti; S.unlocked = Math.max(S.unlocked||0, ti); renderTabs(); } }
+// abas do app: abrem em sequência (a próxima destrava quando a anterior termina)
+const TABS = [{id:'sc-mission', ic:'🎯', name:'Missão do Dia'}, {id:'sc-quiz', ic:'⚡', name:'Lightning'}, {id:'sc-chat', ic:'💬', name:'Missão'}];
+function renderTabs(){
+  document.querySelectorAll('[data-tabs]').forEach(box => {
+    box.innerHTML = '<div class="tabs">' + TABS.map((t,i) => { const done = i < (S.unlocked||0) || (i === 2 && S.replied), lock = i > (S.unlocked||0), cur = i === S.tab;
+      return `<button class="tab ${cur?'cur':''} ${done&&!cur?'done':''} ${lock?'lock':''}" data-tab="${i}"><span class="ti">${t.ic}</span>${t.name}<span class="st">${lock?'🔒':done?'✓':''}</span></button>`; }).join('') + '</div>';
+    box.querySelectorAll('.tab').forEach(b => b.onclick = () => { const i = +b.dataset.tab; if (i > (S.unlocked||0)){ toast('🔒 Termine a etapa atual pra destravar'); return; } stopAudio(); show(TABS[i].id); });
+  });
+}
+$('enter').onclick = () => { $('sc-cover').classList.remove('on'); show('sc-welcome'); };
+function hud(){ document.querySelectorAll('[data-hud]').forEach(h => h.innerHTML = `<span class="pill st">🔥 ${S.level ? (S.done?1:0) : 0}</span><span class="pill xp">⭐ <b>${S.xp}</b></span>`); }
+function addXP(n, el){
+  S.xp += n; hud();
+  document.querySelectorAll('.pill.xp').forEach(p => { p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); });
+  if (el){ const r = el.getBoundingClientRect(); const f = document.createElement('div'); f.className = 'floaty'; f.textContent = '+' + n + ' XP';
+    f.style.left = (r.left + r.width/2) + 'px'; f.style.top = (r.top) + 'px'; document.body.appendChild(f); setTimeout(() => f.remove(), 1000); }
+}
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+function confetti(x, y, n=60){
+  const fx = $('fx'), cols = ['#f5c451','#ff8273','#34d6c1','#a98bff','#5bb8ff','#4fdc8a','#fff'];
+  for (let i=0;i<n;i++){ const e = document.createElement('i'); const a = Math.random()*Math.PI*2, v = 120+Math.random()*260, w = 5+Math.random()*6;
+    e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${Math.random()>.5?w:w*.45}px;background:${cols[i%cols.length]}`;
+    fx.appendChild(e);
+    e.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+220}px) rotate(${Math.random()*720}deg)`,opacity:0}],
+      {duration:1300+Math.random()*500, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => e.remove(); }
+}
+
+/* ---------- Voz: MP3 se existir, senão a voz do navegador ---------- */
+let voice = null, currentAudio = null;
+function pickVoice(){ const vs = speechSynthesis.getVoices(); const en = vs.filter(v => /^en[-_]US/i.test(v.lang));
+  voice = en.find(v => /Samantha|Google US English|Jenny|Aria|Zira|female/i.test(v.name)) || en[0] || vs.find(v => /^en/i.test(v.lang)) || null; }
+if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function stopAudio(){ if ('speechSynthesis' in window) speechSynthesis.cancel(); if (currentAudio){ currentAudio.pause(); currentAudio = null; } }
+// fala um texto; onEnd é chamado ao terminar; onTick(0..1) para animar a onda
+function speak(text, {rate=1, file="", onEnd, onTick}={}){
+  stopAudio();
+  if (file){ const a = new Audio(file); a.preservesPitch = true; a.playbackRate = rate; currentAudio = a; a.ontimeupdate = () => onTick && onTick(a.currentTime/(a.duration||1)); a.onended = () => { onTick && onTick(1); onEnd && onEnd(); };
+    a.onerror = () => { currentAudio = null; speak(text, {rate, onEnd, onTick}); }; a.play().catch(() => {}); return; }
+  if (!('speechSynthesis' in window)){ toast('Seu navegador não tem voz em inglês. Use a transcrição 😉'); onEnd && onEnd(); return; }
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; if (voice) u.voice = voice;
+  const words = text.split(/\s+/).length; let i = 0;
+  u.onboundary = e => { if (e.name === 'word'){ i++; onTick && onTick(i/words); } };
+  u.onend = () => { onTick && onTick(1); onEnd && onEnd(); };
+  speechSynthesis.speak(u);
+}
+const estDur = (text, rate=1) => Math.max(3, Math.round(text.split(/\s+/).length / (2.6*rate)));
+const fmtT = s => `0:${String(s).padStart(2,'0')}`;
+
+/* =====================================================================
+   0. BOAS-VINDAS
+   ===================================================================== */
+$('levels').innerHTML = Object.entries(LEVELS).map(([k,l]) =>
+  `<button class="lv" data-lv="${k}" style="--c:${l.c}"><div class="tile" style="--c:${l.c}">${l.icon}</div><div><b>${l.name}</b><span>${l.desc}</span></div><div class="ck">✓</div></button>`).join('');
+document.querySelectorAll('.lv').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.lv').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); S.level = +b.dataset.lv; check(); });
+$('name').oninput = check;
+function check(){ $('go').disabled = !($('name').value.trim() && S.level); }
+$('go').onclick = () => {
+  S.name = $('name').value.trim().replace(/^./, c => c.toUpperCase());
+  document.querySelectorAll('[data-lvname]').forEach(e => e.textContent = L().name.toUpperCase());
+  document.querySelectorAll('[data-name]').forEach(e => e.textContent = S.name);
+  renderChunks(); hud(); show('sc-mission');
+};
+
+/* =====================================================================
+   1. MISSÃO DO DIA — expressões com áudio e exemplo
+   ===================================================================== */
+function renderChunks(){
+  $('chunks').innerHTML = L().chunks.map((c,i) => `<div class="chunk"><div style="flex:1"><div class="t">${esc(c.t)}</div><div class="pt">${esc(c.pt)}</div>
+    <div class="ex">"${esc(c.ex)}"<i>${esc(c.exPt)}</i></div></div><button class="say" data-say="${i}" aria-label="Ouvir">🔊</button></div>`).join('');
+  document.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(L().chunks[+b.dataset.say].ex, {rate:.9}));
+}
+$('toQuiz').onclick = () => { stopAudio(); if (!S.quizStarted){ S.quizStarted = true; S.qi = 0; renderQ(); } show('sc-quiz'); };
+
+/* =====================================================================
+   2. LIGHTNING CHALLENGE — 4 perguntas, 10 XP por acerto
+   ===================================================================== */
+function renderQ(){
+  const qs = L().quiz, q = qs[S.qi]; S.answered = false;
+  $('dots').innerHTML = qs.map((_,i) => `<i class="${i < S.qi ? (S['r'+i] ? 'ok' : 'no') : i === S.qi ? 'cur' : ''}"></i>`).join('');
+  $('qtype').textContent = `Pergunta ${S.qi+1} de ${qs.length} · ${q.type}`;
+  $('qtext').innerHTML = q.q.replace('___', '<span class="gap" id="gap">&nbsp;</span>');
+  $('opts').innerHTML = q.opts.map((o,i) => `<button class="opt" data-o="${i}"><span class="k">${'ABC'[i]}</span><span>${esc(o)}</span></button>`).join('');
+  $('explain').className = 'explain'; $('qnext').style.display = 'none';
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.o, b));
+}
+function answer(i, btn){
+  if (S.answered) return; S.answered = true;
+  const q = L().quiz[S.qi], ok = i === q.a; S['r'+S.qi] = ok;
+  document.querySelectorAll('.opt').forEach((b,j) => { if (j === q.a) b.classList.add('right'); else if (j === i) b.classList.add('bad'); else b.classList.add('dim'); });
+  const g = $('gap'); if (g) g.textContent = q.opts[q.a];
+  $('explain').className = 'explain ' + (ok ? 'ok' : 'no');
+  $('explain').innerHTML = `<span class="et">${ok ? '✅ Boa! +10 XP' : '💡 Quase! A certa é a ' + 'ABC'[q.a]}</span>${q.why}`;
+  if (ok){ S.correct++; addXP(10, btn); }
+  $('qnext').textContent = S.qi < L().quiz.length - 1 ? 'Próxima' : '💬 Ir para a conversa com a Emma';
+  $('qnext').style.display = 'flex';
+}
+$('qnext').onclick = () => { if (S.qi < L().quiz.length - 1){ S.qi++; renderQ(); } else if (!S.chatStarted){ S.chatStarted = true; startChat(); } else show('sc-chat'); };
+
+/* =====================================================================
+   3. CONVERSA — áudio da Emma, ajudas, resposta por áudio ou texto
+   ===================================================================== */
+const now = () => new Date().toTimeString().slice(0,5);
+function bubble(html, who='them', extra=''){ const d = document.createElement('div'); d.className = `b ${who} ${extra}`; d.innerHTML = html + `<span class="tm">${now()}${who==='me'?' ✓✓':''}</span>`; $('msgs').appendChild(d); scrollChat(); return d; }
+function scrollChat(){ setTimeout(() => window.scrollTo({top:document.body.scrollHeight, behavior:'smooth'}), 50); }
+function typing(ms, then){ $('cstatus').textContent = 'digitando…'; const t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>'; $('msgs').appendChild(t); scrollChat();
+  setTimeout(() => { t.remove(); $('cstatus').textContent = 'online'; then(); }, ms); }
+function waveHTML(n=28){ let s=''; for (let i=0;i<n;i++) s += `<i style="height:${6+Math.abs(Math.sin(i*1.7)*Math.cos(i*.6))*20}px"></i>`; return s; }
+// bolha de áudio tocável (TTS ou arquivo)
+function voiceBubble(text, {who='them', rate=1, file='', extra='', label=''}={}){
+  const d = bubble(`${label}<div class="voice"><button class="pl">▶</button><div class="wv">${waveHTML()}</div><span class="du">${fmtT(estDur(text, rate))}</span></div>`, who, extra);
+  const pl = d.querySelector('.pl'), bars = [...d.querySelectorAll('.wv i')];
+  pl.onclick = () => { pl.textContent = '❚❚'; bars.forEach(b => b.classList.remove('on'));
+    speak(text, {rate, file, onTick:p => bars.forEach((b,i) => b.classList.toggle('on', i/bars.length <= p)), onEnd:() => { pl.textContent = '▶'; } }); };
+  return d;
+}
+function startChat(){
+  show('sc-chat'); const l = L(), af = CONFIG.audioFiles[S.level];
+  typing(900, () => {
+    bubble(`Hey ${esc(S.name)}! 👋 Happy almost-2027! 🎉 I sent you a voice message 👇`);
+    typing(1100, () => {
+      voiceBubble(l.emma, {file:af.emma});
+      // ajudas
+      const h = document.createElement('div'); h.className = 'helps';
+      h.innerHTML = (l.help ? `<button class="help" data-h="slow">🐢 Ouvir mais devagar</button>` : '') +
+        `<button class="help" data-h="tr">📝 Transcrição</button><button class="help" data-h="tip">💡 Dicas pra responder</button>`;
+      $('msgs').appendChild(h);
+      h.querySelectorAll('.help').forEach(b => b.onclick = () => helpClick(b.dataset.h, b));
+      const t = document.createElement('div'); t.className = 'task'; t.innerHTML = '🎯 ' + l.task; $('msgs').appendChild(t);
+      scrollChat();
+    });
+  });
+}
+function helpClick(kind, btn){
+  const l = L(), af = CONFIG.audioFiles[S.level];
+  if (kind === 'slow'){ btn.classList.add('on'); if (!S.usedHelp.slow){ S.usedHelp.slow = 1; const vb = voiceBubble(l.emma, {rate: af.slow ? 1 : .75, file: af.slow || af.emma, label:'<span class="lbl" style="font-size:11px;font-weight:800;color:var(--sky);display:block;margin-bottom:4px">🐢 VERSÃO MAIS DEVAGAR</span>'}); $('msgs').insertBefore(vb, document.querySelector('.task')); vb.querySelector('.pl').click(); } return; }
+  if (S.usedHelp[kind]) return; S.usedHelp[kind] = 1; btn.classList.add('on');
+  const p = document.createElement('div');
+  if (kind === 'tr'){ p.className = 'panel tr'; let txt = esc(l.emma); l.chunks.forEach(c => { const k = c.t.replace('…','').trim(); txt = txt.replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'), m => `<b style="color:var(--gold)">${m}</b>`); });
+    p.innerHTML = `<div class="ph">📝 Transcrição</div>${txt}`; }
+  else { p.className = 'panel tip'; p.innerHTML = `<div class="ph">💡 Use na sua resposta</div>` +
+    l.chunks.map(c => `<div class="tipi"><b>${esc(c.t)}</b> · ${esc(c.pt)}</div>`).join('') +
+    `<div class="ph" style="margin-top:10px">Vocabulário extra</div>` +
+    l.tips.map(t => `<div class="tipi"><b>${esc(t.t)}</b> · ${esc(t.pt)}<i>"${esc(t.ex)}"</i></div>`).join(''); }
+  const task = document.querySelector('.task'); $('msgs').insertBefore(p, task); scrollChat();
+}
+
+/* ---------- Composer: texto ou áudio (como no WhatsApp) ---------- */
+const txt = $('txt'), act = $('actBtn');
+txt.oninput = () => { txt.style.height = 'auto'; txt.style.height = Math.min(txt.scrollHeight, 120) + 'px'; act.textContent = txt.value.trim() ? '➤' : '🎤'; act.setAttribute('aria-label', txt.value.trim() ? 'Enviar' : 'Gravar áudio'); };
+act.onclick = () => { if (S.replied) return; if (txt.value.trim()) sendText(); else startRec(); };
+txt.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && txt.value.trim()){ e.preventDefault(); sendText(); } };
+function sendText(){ const v = txt.value.trim(); txt.value = ''; txt.oninput(); bubble(esc(v), 'me'); S.replyKind = 'text'; S.replyText = v; afterReply(); }
+
+let rec = null, chunks = [], recStart = 0, recTimer = null, stream = null, analyser = null;
+async function startRec(){
+  if (!navigator.mediaDevices || !window.MediaRecorder){ toast('Seu navegador não permite gravar aqui. Digite sua resposta ✍️'); txt.focus(); return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ toast('Não consegui acessar o microfone. Você pode digitar sua resposta ✍️'); txt.focus(); return; }
+  chunks = []; rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start(); recStart = Date.now();
+  // medidor de volume
+  try { const ac = new (window.AudioContext||window.webkitAudioContext)(); const src = ac.createMediaStreamSource(stream); analyser = ac.createAnalyser(); analyser.fftSize = 64; src.connect(analyser); } catch(e){ analyser = null; }
+  $('composer').innerHTML = `<div class="rec"><span class="dot"></span><span class="tmr" id="tmr">0:00</span><div class="lvl" id="lvl">${'<i style="height:4px"></i>'.repeat(14)}</div><button class="cancel" id="cancel">Cancelar</button></div><button class="round" id="sendRec" aria-label="Enviar áudio">➤</button>`;
+  const data = new Uint8Array(32);
+  recTimer = setInterval(() => { const s = Math.floor((Date.now()-recStart)/1000); $('tmr').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+    if (analyser){ analyser.getByteFrequencyData(data); const avg = data.reduce((a,b)=>a+b,0)/data.length; document.querySelectorAll('#lvl i').forEach((b,i) => b.style.height = (4 + Math.random()*avg/5) + 'px'); }
+    if (s >= 90) finishRec(true); }, 120);
+  $('cancel').onclick = () => finishRec(false);
+  $('sendRec').onclick = () => finishRec(true);
+}
+function resetComposer(){
+  $('composer').innerHTML = `<textarea id="txt" rows="1" placeholder="Responda em inglês..."></textarea><button class="round" id="actBtn" aria-label="Gravar áudio">🎤</button>`;
+  // religa os eventos nos elementos novos
+  const t2 = $('txt'), a2 = $('actBtn');
+  t2.oninput = () => { t2.style.height='auto'; t2.style.height=Math.min(t2.scrollHeight,120)+'px'; a2.textContent = t2.value.trim() ? '➤' : '🎤'; };
+  t2.onkeydown = e => { if (e.key==='Enter' && !e.shiftKey && t2.value.trim()){ e.preventDefault(); a2.click(); } };
+  a2.onclick = () => { if (S.replied) return; if (t2.value.trim()){ const v = t2.value.trim(); bubble(esc(v),'me'); S.replyKind='text'; S.replyText=v; afterReply(); } else startRec(); };
+}
+function finishRec(send){
+  clearInterval(recTimer); const dur = Math.max(1, Math.round((Date.now()-recStart)/1000));
+  rec.onstop = () => { stream.getTracks().forEach(t => t.stop());
+    if (send && dur >= 2){ const url = URL.createObjectURL(new Blob(chunks, {type: rec.mimeType || 'audio/webm'}));
+      const d = bubble(`<div class="voice"><button class="pl">▶</button><div class="wv">${waveHTML()}</div><span class="du">${fmtT(Math.min(dur,59))}</span></div>`, 'me');
+      const a = new Audio(url), pl = d.querySelector('.pl'), bars = [...d.querySelectorAll('.wv i')];
+      pl.onclick = () => { stopAudio(); currentAudio = a; a.currentTime = 0; a.play(); pl.textContent='❚❚'; };
+      a.ontimeupdate = () => bars.forEach((b,i) => b.classList.toggle('on', i/bars.length <= a.currentTime/(a.duration && isFinite(a.duration) ? a.duration : dur)));
+      a.onended = () => { pl.textContent='▶'; bars.forEach(b => b.classList.add('on')); };
+      S.replyKind = 'audio'; afterReply(); }
+    else { if (send) toast('Áudio muito curto. Tenta de novo! 🎤'); }
+    if (!S.replied) resetComposer(); };
+  rec.stop();
+}
+function afterReply(){
+  S.replied = true; addXP(30); const l = L();
+  $('composer').style.display = 'none';
+  typing(1500, () => {
+    bubble(esc(l.reply));
+    typing(1300, () => {
+      bubble(`Here's how I'd say it, just for reference 👇`);
+      voiceBubble(l.model, {file:CONFIG.audioFiles[S.level].model, extra:'model', label:'<span class="lbl">✨ RESPOSTA-MODELO</span>'});
+      const m = document.createElement('div'); m.className = 'b them model'; m.style.fontSize = '14px';
+      m.innerHTML = `<span class="lbl">📝 Texto da resposta-modelo</span>${esc(l.model)}<span class="tm">${now()}</span>`; $('msgs').appendChild(m);
+      const tip = document.createElement('div'); tip.className = 'panel tip';
+      tip.innerHTML = `<div class="ph">💡 Pra deixar sua resposta ainda melhor</div>` + l.tips.map(t => `<div class="tipi"><b>${esc(t.t)}</b> · ${esc(t.pt)}<i>"${esc(t.ex)}"</i></div>`).join('');
+      if (!S.usedHelp.tip) $('msgs').appendChild(tip);
+      $('donebar').style.display = 'block'; scrollChat();
+    });
+  });
+}
+$('finish').onclick = () => { stopAudio(); win(); };
+
+/* =====================================================================
+   4. RECOMPENSA + OFERTA
+   ===================================================================== */
+function win(){
+  S.done = true; addXP(20); show('sc-win'); hud();
+  const l = L(), total = S.xp;
+  let n = 0; const iv = setInterval(() => { n = Math.min(total, n + Math.ceil(total/30)); $('bigxp').textContent = '+' + n; if (n >= total) clearInterval(iv); }, 30);
+  setTimeout(() => confetti(innerWidth/2, 150, 90), 250);
+  const usedChunks = l.chunks.length, extra = l.tips.length;
+  $('did').innerHTML = [
+    ['var(--gold)','💬',`Aprendeu <b>${usedChunks} expressões novas</b> que nativos usam`],
+    ['var(--sky)','⚡',`Acertou <b>${S.correct} de ${l.quiz.length}</b> no Lightning Challenge`],
+    ['var(--teal)','🎧',`Entendeu um <b>áudio em inglês</b> de uma conversa real${S.usedHelp.slow||S.usedHelp.tr?' (com ajuda, e tudo bem!)':''}`],
+    ['var(--coral)', S.replyKind==='audio'?'🎤':'✍️', S.replyKind==='audio' ? `<b>Falou</b> sua meta para 2027 em inglês` : `<b>Escreveu</b> sua meta para 2027 em inglês`],
+    ['var(--violet)','🧠',`Viu <b>${extra} palavras e expressões extras</b> para usar no dia a dia`]
+  ].map(([c,ic,t]) => `<div><span class="ic" style="background:${c}">${ic}</span><span>${t}</span></div>`).join('');
+  // painel: XP por habilidade
+  const sk = [['Vocabulário','var(--gold)', 10 + S.correct*5],['Gramática','var(--violet)', S.correct*5],['Listening','var(--sky)', 15 + (S.usedHelp.tr?0:5)],[S.replyKind==='audio'?'Speaking':'Escrita','var(--coral)', 30]];
+  const mx = 40; $('skills').innerHTML = sk.map(([n,c,v]) => `<div class="skill" style="--c:${c}"><div class="h"><span>${n}</span><span>+${v} XP</span></div><div class="bar"><i data-w="${Math.min(100, v/mx*100)}"></i></div></div>`).join('');
+  // gráfico de vocabulário
+  const vc = [['Vistas', usedChunks + extra, 'var(--sky)'],['Praticadas', usedChunks + Math.min(2, S.correct), 'var(--gold)'],['No seu caderno', usedChunks, 'var(--green)']];
+  const vmax = Math.max(...vc.map(v => v[1]));
+  $('vocab').innerHTML = vc.map(([n,v,c]) => `<div class="col"><b style="color:${c}">${v}</b><i data-h="${v/vmax*100}" style="background:linear-gradient(180deg,${c},color-mix(in srgb,${c} 55%,#000))"></i><span>${n}</span></div>`).join('');
+  setTimeout(() => { document.querySelectorAll('#skills .bar i').forEach(b => b.style.width = b.dataset.w + '%'); document.querySelectorAll('#vocab i').forEach(b => b.style.height = (b.dataset.h*0.72) + '%'); }, 400);
+  $('lvlbd').textContent = '⭐ ' + total;
+  // cartão de meta
+  const gi = $('goalin'); gi.value = S.replyKind === 'text' ? S.replyText.split(/(?<=[.!?])\s/)[0].slice(0,120) : '';
+  const upd = () => { $('gq').textContent = '"' + (gi.value.trim() || '...') + '"'; }; gi.oninput = upd; upd();
+  $('gwho').textContent = '— ' + S.name + ' · Mapa de Missões';
+  // vídeo + oferta
+  $('yt').href = CONFIG.video.url; $('ytTitle').textContent = CONFIG.video.title; $('ytSub').textContent = CONFIG.video.sub;
+  $('loteLbl').textContent = CONFIG.lote; $('priceLbl').textContent = CONFIG.price; $('deadlineLbl').innerHTML = `${CONFIG.deadline} · depois <s>${CONFIG.oldPrice}</s>`;
+  $('checkout').href = CONFIG.checkoutUrl;
+  const waText = () => `Oi, Luis! Terminei a missão demo do Mapa de Missões 🗺️ (nível ${l.name}).` + (gi.value.trim() ? `\nMinha meta para 2027: "${gi.value.trim()}"` : '');
+  $('wa').onclick = e => { e.preventDefault(); window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(waText())}`, '_blank'); };
+}
+hud();
+</script>
+</body>
+</html>
