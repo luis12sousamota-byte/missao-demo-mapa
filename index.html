@@ -480,7 +480,12 @@ function renderTabs(){
     box.querySelectorAll('.tab').forEach(b => b.onclick = () => { const i = +b.dataset.tab; if (i > (S.unlocked||0)){ toast('🔒 Termine a etapa atual pra destravar'); return; } stopAudio(); show(TABS[i].id); });
   });
 }
-$('enter').onclick = () => { $('sc-cover').classList.remove('on'); show('sc-welcome'); };
+// som de abertura: tenta tocar ao abrir o site; se o navegador bloquear (o padrão em celular), toca no primeiro toque na tela
+const intro = new Audio('audio/intro.mp3'); intro.volume = 0.6; intro.preload = 'auto'; let introPlayed = false;
+function playIntro(){ if (introPlayed) return; intro.play().then(() => { introPlayed = true; }).catch(() => {}); }
+playIntro();
+['pointerdown','keydown','touchstart'].forEach(ev => window.addEventListener(ev, playIntro, {once:false, passive:true}));
+$('enter').onclick = () => { playIntro(); $('sc-cover').classList.remove('on'); show('sc-welcome'); };
 function hud(){ document.querySelectorAll('[data-hud]').forEach(h => h.innerHTML = `<span class="pill st">🔥 ${S.level ? (S.done?1:0) : 0}</span><span class="pill xp">⭐ <b>${S.xp}</b></span>`); }
 function addXP(n, el){
   S.xp += n; hud();
