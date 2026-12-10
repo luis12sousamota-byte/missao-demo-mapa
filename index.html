@@ -281,11 +281,16 @@ h2{font-size:17px;font-weight:800}
     <input id="name" placeholder="Seu primeiro nome" autocomplete="given-name" maxlength="20">
   </div>
   <div class="field">
+    <label for="phone">Seu WhatsApp</label>
+    <input id="phone" type="tel" inputmode="numeric" placeholder="(19) 99999-9999" autocomplete="tel" maxlength="16">
+  </div>
+  <div class="field">
     <label>Qual é o seu nível hoje?</label>
     <div class="levels" id="levels"></div>
   </div>
   <div style="margin-top:22px"><button class="btn" id="go" disabled>Começar missão <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
-  <p class="foot">Prévia do Mapa de Missões · o app completo está em desenvolvimento</p>
+  <p class="foot" style="margin-top:12px">Ao começar, você aceita receber mensagens do Luis sobre o Mapa de Missões no WhatsApp. Você pode pedir para sair quando quiser.</p>
+  <p class="foot" style="margin-top:6px">Prévia do Mapa de Missões · o app completo está em desenvolvimento</p>
 </section>
 
 <!-- ============ 1. MISSÃO DO DIA ============ -->
@@ -390,6 +395,7 @@ h2{font-size:17px;font-weight:800}
 const CONFIG = {
   checkoutUrl: "https://mapa-de-missoes.vercel.app",
   whatsapp: "5519982078508",
+  sheetUrl: "",   // URL do App da Web do Google Apps Script (termina em /exec). Vazio = não registra.
   lote: "1º lote", price: "R$ 49,90", oldPrice: "R$ 149", deadline: "até domingo, 23h59",
   video: { url: "https://www.youtube.com/watch?v=u5AHBqh2Ujs", title: "Talking about the New Year", sub: "Real Easy English · pra continuar praticando hoje" },
   // Áudios da Emma (ElevenLabs). Versão lenta: usa o arquivo 'slow' se existir; senão toca o normal a 75%. Se um arquivo faltar, o app usa a voz do navegador.
@@ -536,9 +542,25 @@ $('levels').innerHTML = Object.entries(LEVELS).map(([k,l]) =>
 document.querySelectorAll('.lv').forEach(b => b.onclick = () => {
   document.querySelectorAll('.lv').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); S.level = +b.dataset.lv; check(); });
 $('name').oninput = check;
-function check(){ $('go').disabled = !($('name').value.trim() && S.level); }
+const digits = v => v.replace(/\D/g,'');
+$('phone').oninput = e => { let d = digits(e.target.value).slice(0,11);
+  e.target.value = d.length > 6 ? `(${d.slice(0,2)}) ${d.slice(2, d.length-4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d; check(); };
+function check(){ $('go').disabled = !($('name').value.trim() && digits($('phone').value).length >= 10 && S.level); }
+
+/* ---------- Registro na planilha (Google Sheets via Apps Script) ----------
+   Cada pessoa tem um id; o script da planilha atualiza a mesma linha a cada etapa. */
+let VID = ''; try { VID = localStorage.getItem('mapa_vid') || ''; } catch(e){}
+if (!VID){ VID = Date.now().toString(36) + Math.random().toString(36).slice(2,8); try { localStorage.setItem('mapa_vid', VID); } catch(e){} }
+function track(event, extra={}){
+  if (!CONFIG.sheetUrl) return;
+  const body = JSON.stringify(Object.assign({ id:VID, event, name:S.name, phone:S.phone, level: S.level ? LEVELS[S.level].name : '' }, extra));
+  // sendBeacon sobrevive à troca de página (cliques que abrem checkout/WhatsApp); fetch é o reserva
+  if (navigator.sendBeacon && navigator.sendBeacon(CONFIG.sheetUrl, new Blob([body], {type:'text/plain'}))) return;
+  fetch(CONFIG.sheetUrl, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body}).catch(() => {});
+}
 $('go').onclick = () => {
-  S.name = $('name').value.trim().replace(/^./, c => c.toUpperCase());
+  S.name = $('name').value.trim().replace(/^./, c => c.toUpperCase()); S.phone = digits($('phone').value);
+  track('inicio');
   document.querySelectorAll('[data-lvname]').forEach(e => e.textContent = L().name.toUpperCase());
   document.querySelectorAll('[data-name]').forEach(e => e.textContent = S.name);
   renderChunks(); hud(); show('sc-mission');
@@ -577,7 +599,7 @@ function answer(i, btn){
   $('qnext').textContent = S.qi < L().quiz.length - 1 ? 'Próxima' : '💬 Ir para a conversa com a Emma';
   $('qnext').style.display = 'flex';
 }
-$('qnext').onclick = () => { if (S.qi < L().quiz.length - 1){ S.qi++; renderQ(); } else if (!S.chatStarted){ S.chatStarted = true; startChat(); } else show('sc-chat'); };
+$('qnext').onclick = () => { if (S.qi < L().quiz.length - 1){ S.qi++; renderQ(); } else if (!S.chatStarted){ S.chatStarted = true; track('lightning', {score:S.correct, total:L().quiz.length}); startChat(); } else show('sc-chat'); };
 
 /* =====================================================================
    3. CONVERSA — áudio da Emma, ajudas, resposta por áudio ou texto
@@ -673,7 +695,7 @@ function finishRec(send){
   rec.stop();
 }
 function afterReply(){
-  S.replied = true; addXP(30); const l = L();
+  S.replied = true; addXP(30); track('resposta', {reply: S.replyKind === 'audio' ? 'Áudio' : 'Texto'}); const l = L();
   $('composer').style.display = 'none';
   typing(1500, () => {
     bubble(esc(l.reply));
@@ -689,7 +711,7 @@ $('finish').onclick = () => { stopAudio(); win(); };
    4. RECOMPENSA + OFERTA
    ===================================================================== */
 function win(){
-  S.done = true; addXP(20); show('sc-win'); hud();
+  S.done = true; addXP(20); show('sc-win'); hud(); track('concluiu', {score:S.correct, total:L().quiz.length, xp:S.xp});
   const l = L(), total = S.xp, nq = l.quiz.length;
   let n = 0; const iv = setInterval(() => { n = Math.min(total, n + Math.ceil(total/30)); $('bigxp').textContent = '+' + n; if (n >= total) clearInterval(iv); }, 30);
   setTimeout(() => confetti(innerWidth/2, 140, 90), 250);
@@ -712,9 +734,9 @@ function win(){
   // vídeo + oferta
   $('yt').href = CONFIG.video.url; $('ytTitle').textContent = CONFIG.video.title; $('ytSub').textContent = CONFIG.video.sub;
   $('loteLbl').textContent = CONFIG.lote; $('priceLbl').textContent = CONFIG.price; $('deadlineLbl').innerHTML = `${CONFIG.deadline} · depois <s>${CONFIG.oldPrice}</s>`;
-  $('checkout').href = CONFIG.checkoutUrl;
+  $('checkout').href = CONFIG.checkoutUrl; $('checkout').onclick = () => track('clicou_vaga');
   const waText = `Oi, Luis! Terminei a missão demo do Mapa de Missões 🗺️ (nível ${l.name}). Acertei ${S.correct} de ${nq} no Lightning Challenge!`;
-  $('wa').onclick = e => { e.preventDefault(); window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(waText)}`, '_blank'); };
+  $('wa').onclick = e => { e.preventDefault(); track('clicou_whatsapp'); window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(waText)}`, '_blank'); };
 }
 hud();
 </script>
