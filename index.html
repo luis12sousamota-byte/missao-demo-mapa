@@ -282,7 +282,7 @@ h2{font-size:17px;font-weight:800}
   </div>
   <div class="field">
     <label for="phone">Seu WhatsApp</label>
-    <input id="phone" type="tel" inputmode="numeric" placeholder="(19) 99999-9999" autocomplete="tel" maxlength="16">
+    <input id="phone" type="tel" inputmode="numeric" placeholder="(19) 99999-9999" autocomplete="tel" maxlength="20">
   </div>
   <div class="field">
     <label>Qual é o seu nível hoje?</label>
@@ -543,9 +543,11 @@ document.querySelectorAll('.lv').forEach(b => b.onclick = () => {
   document.querySelectorAll('.lv').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); S.level = +b.dataset.lv; check(); });
 $('name').oninput = check;
 const digits = v => v.replace(/\D/g,'');
-$('phone').oninput = e => { let d = digits(e.target.value).slice(0,11);
+// aceita número com ou sem +55: tira o 55 do Brasil quando vier junto, para guardar DDD + número
+const normPhone = v => { let d = digits(v); if (d.length > 11 && d.startsWith('55')) d = d.slice(2); return d.slice(0,11); };
+$('phone').oninput = e => { let d = normPhone(e.target.value);
   e.target.value = d.length > 6 ? `(${d.slice(0,2)}) ${d.slice(2, d.length-4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d; check(); };
-function check(){ $('go').disabled = !($('name').value.trim() && digits($('phone').value).length >= 10 && S.level); }
+function check(){ $('go').disabled = !($('name').value.trim() && normPhone($('phone').value).length >= 10 && S.level); }
 
 /* ---------- Registro na planilha (Google Sheets via Apps Script) ----------
    Cada pessoa tem um id; o script da planilha atualiza a mesma linha a cada etapa. */
@@ -559,7 +561,7 @@ function track(event, extra={}){
   fetch(CONFIG.sheetUrl, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body}).catch(() => {});
 }
 $('go').onclick = () => {
-  S.name = $('name').value.trim().replace(/^./, c => c.toUpperCase()); S.phone = digits($('phone').value);
+  S.name = $('name').value.trim().replace(/^./, c => c.toUpperCase()); S.phone = '55' + normPhone($('phone').value);
   track('inicio');
   document.querySelectorAll('[data-lvname]').forEach(e => e.textContent = L().name.toUpperCase());
   document.querySelectorAll('[data-name]').forEach(e => e.textContent = S.name);
